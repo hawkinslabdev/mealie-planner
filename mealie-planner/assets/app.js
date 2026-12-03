@@ -1175,6 +1175,16 @@ function planner() {
         event.target.tagName === "TEXTAREA"
       )
         return;
+      // arrows belong to the focused control (select, menu, slider…), not to week paging
+      if (
+        event.key.startsWith("Arrow") &&
+        (event.target.tagName === "SELECT" ||
+          event.target.isContentEditable ||
+          event.target.closest?.(
+            '[role="menu"],[role="listbox"],[role="slider"],[role="tablist"],[role="radiogroup"]',
+          ))
+      )
+        return;
       if (this.cookOpen) {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -1493,7 +1503,40 @@ function planner() {
       if (y + 220 > window.innerHeight) y = Math.max(8, rect.top - 220);
       this.actionMenuX = x;
       this.actionMenuY = y;
+      this._actionMenuTrigger = event.currentTarget;
       this.actionMenuOpen = true;
+      this.$nextTick(() => this._actionMenuItems()[0]?.focus());
+    },
+
+    _actionMenuItems() {
+      // getClientRects skips items hidden by x-show (offsetParent is null inside a fixed menu)
+      return [
+        ...this.$refs.actionMenu.querySelectorAll(
+          '[role="menuitem"]:not(:disabled)',
+        ),
+      ].filter((el) => el.getClientRects().length);
+    },
+
+    closeActionMenu() {
+      this.actionMenuOpen = false;
+      this._actionMenuTrigger?.focus();
+    },
+
+    onActionMenuKeydown(event) {
+      const items = this._actionMenuItems();
+      const i = items.indexOf(document.activeElement);
+      const go = (n) => items[(n + items.length) % items.length]?.focus();
+      if (event.key === "ArrowDown") go(i + 1);
+      else if (event.key === "ArrowUp") go(i - 1);
+      else if (event.key === "Home") go(0);
+      else if (event.key === "End") go(items.length - 1);
+      else if (event.key === "Escape" || event.key === "Tab") {
+        // Tab: return to the trigger first so the browser moves on from there
+        if (event.key === "Escape") event.preventDefault();
+        this.closeActionMenu();
+      } else return;
+      if (event.key !== "Tab") event.preventDefault();
+      event.stopPropagation();
     },
 
     actionMenuChange() {

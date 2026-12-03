@@ -29,8 +29,8 @@
   --border-strong: oklch(38% 0.004 70);
   --border-faint: oklch(30% 0.004 70 / 0.35);
   --text: oklch(93% 0.004 70);
-  --text-muted: oklch(63% 0.006 70);
-  --text-subtle: oklch(57% 0.006 70);
+  --text-muted: oklch(68% 0.006 70);
+  --text-subtle: oklch(62% 0.006 70);
   --accent: oklch(63% 0.14 58);
   --accent-muted: oklch(63% 0.14 58 / 0.12);
   --accent-cell: oklch(63% 0.14 58 / 0.08);
@@ -993,6 +993,21 @@ textarea.form-input {
   object-fit: cover;
   background: var(--bg-subtle);
   flex-shrink: 0;
+}
+/* the name is the card's keyboard target; the ring is drawn on the card */
+.chip__open {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: inherit;
+}
+.chip__open:focus-visible {
+  outline: none;
 }
 .chip__name {
   font-size: 0.8125rem;
@@ -2305,7 +2320,7 @@ a.action-menu__item {
 .btn:focus-visible,
 .week-nav-btn:focus-visible,
 .pill:focus-visible,
-.chip:focus-visible,
+.chip:has(.chip__open:focus-visible),
 .ca:focus-visible,
 .recipe-card:focus-visible,
 .theme-opt:focus-visible {
