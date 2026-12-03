@@ -50,7 +50,7 @@ function planner() {
     ),
     futureDays: Math.min(
       14,
-      Math.max(0, parseInt(localStorage.getItem("futureDays") ?? "7", 10)),
+      Math.max(0, parseInt(localStorage.getItem("futureDays") ?? "5", 10)),
     ),
     colorTheme: localStorage.getItem("colorTheme") || "system",
     accentTheme: localStorage.getItem("accentTheme") || "lavender",
