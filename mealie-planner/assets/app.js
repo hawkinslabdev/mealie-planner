@@ -1056,7 +1056,7 @@ function planner() {
       const rect = event.currentTarget.getBoundingClientRect();
       let x = rect.left, y = rect.bottom + 6;
       if (x + 200 > window.innerWidth) x = window.innerWidth - 208;
-      if (y + 160 > window.innerHeight) y = rect.top - 6;
+      if (y + 220 > window.innerHeight) y = Math.max(8, rect.top - 220);
       this.actionMenuX = x;
       this.actionMenuY = y;
       this.actionMenuOpen = true;
@@ -1066,6 +1066,12 @@ function planner() {
       const ctx = this.actionMenuCtx;
       this.actionMenuOpen = false;
       if (ctx) this.openModalReplace(ctx.date, ctx.mt, ctx.entry);
+    },
+
+    actionMenuRemove() {
+      const ctx = this.actionMenuCtx;
+      this.actionMenuOpen = false;
+      if (ctx) this.removeRecipe(ctx.date, ctx.mt, ctx.entry.id);
     },
 
     async triggerRecipeAction(actionId, recipeSlug) {

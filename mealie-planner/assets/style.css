@@ -977,29 +977,31 @@
          align-items: flex-start;
     }
 }
- .chip__rm {
+ .chip__btn {
+     position: relative;
+     align-self: center;
      opacity: 0;
      flex-shrink: 0;
      background: none;
      border: none;
      cursor: pointer;
      color: var(--text-subtle);
-     padding: 6px;
-     border-radius: 4px;
+     padding: 0;
+     border-radius: 6px;
      display: flex;
-     min-width: 28px;
-     min-height: 28px;
+     min-width: 32px;
+     min-height: 32px;
      align-items: center;
      justify-content: center;
      transition: opacity .12s, color .12s;
 }
- .chip:hover .chip__rm {
+ .chip:hover .chip__btn {
      opacity: 1;
 }
- .chip__rm:hover {
+ .chip__btn:hover {
      color: var(--text);
 }
- .chip__rm:focus-visible {
+ .chip__btn:focus-visible {
      opacity: 1;
      outline: 2px solid var(--accent);
      outline-offset: 1px;
@@ -1009,23 +1011,33 @@
      flex-direction: column;
      gap: 3px;
      margin-bottom: var(--space-1);
+     container-type: inline-size;
 }
- .chip-acts {
-     display: flex;
-     align-items: center;
-     gap: 6px;
-     opacity: 0;
-     transform: translateY(4px);
-     transition: opacity .15s, transform .18s cubic-bezier(0.16, 1, 0.3, 1);
-}
- .g-cell:hover .chip-acts {
-     opacity: 1;
-     transform: none;
+ /* narrow day columns: drop the thumb and float the corner button so name and menu stay reachable */
+ @container (max-width: 120px) {
+     .chip {
+         position: relative;
+         padding-right: 8px;
+    }
+     .chip__thumb {
+         display: none;
+    }
+     .chip__btn {
+         position: absolute;
+         top: 50%;
+         right: 4px;
+         transform: translateY(-50%);
+         background: inherit;
+    }
+     .chip .chip__btn::before {
+         inset: 0;
+    }
 }
  .cell-acts {
      display: flex;
+     flex-wrap: wrap;
      align-items: center;
-     gap: 6px;
+     gap: 2px 6px;
      margin-top: 8px;
      opacity: 0;
      transform: translateY(4px);
@@ -1053,9 +1065,15 @@
      white-space: nowrap;
      transition: color .15s, background .15s, border-color .15s, transform 80ms;
 }
- .ca--sm {
-     font-size: 0.7rem;
-     padding: 2px 8px;
+ .ca--icon {
+     min-width: 28px;
+     min-height: 28px;
+     padding: 0;
+     justify-content: center;
+}
+ .cell-acts:focus-within, .chip:focus-within .chip__btn {
+     opacity: 1;
+     transform: none;
 }
  .ca:hover {
      color: var(--text);
@@ -1725,7 +1743,7 @@
      to   { transform: scaleX(0); }
 }
  .chip[draggable="true"] {
-     cursor: grab;
+     cursor: pointer;
      touch-action: none;
      -webkit-user-select: none;
      user-select: none;
@@ -1848,6 +1866,47 @@
      .tooltip-floating {
          display: none !important;
     }
+     .chip__btn {
+         opacity: 1;
+    }
+     .cell-acts {
+         opacity: 1;
+         transform: none;
+    }
+}
+ @media (pointer: coarse) {
+     .chip__btn {
+         min-width: 36px;
+         min-height: 36px;
+    }
+     /* invisible 48px hit area so the button stays tappable without eating the recipe name */
+     .chip__btn::before {
+         content: '';
+         position: absolute;
+         inset: -6px;
+    }
+     .ca--icon {
+         min-width: 36px;
+         min-height: 36px;
+         font-size: 1rem;
+    }
+     .cell-acts {
+         gap: 2px;
+    }
+     /* narrow columns: button is always visible on touch, so reserve room for it instead of covering the name */
+     @container (max-width: 120px) {
+         .chip {
+             padding-right: 36px;
+        }
+         .chip .chip__btn {
+             min-width: 32px;
+             min-height: 32px;
+        }
+         .chip__name {
+             -webkit-line-clamp: 3;
+             line-clamp: 3;
+        }
+    }
 }
  .undo-bar {
      position: fixed;
@@ -1960,6 +2019,18 @@
 }
  .action-menu__item--change {
      text-transform: capitalize;
+}
+ a.action-menu__item {
+     text-decoration: none;
+}
+ .action-menu__item--danger:hover:not(:disabled) {
+     color: var(--err);
+}
+ @media (max-width: 719px) {
+     /* mobile rows already have their own open link and remove button */
+     .action-menu__item--desk {
+         display: none;
+    }
 }
  .action-menu__item:hover:not(:disabled) {
      background: var(--bg-subtle);
@@ -2570,15 +2641,7 @@
      animation: chip-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 /* ---- cook / preview mode ---- */
- .ca--cook {
-     color: var(--accent);
-     font-weight: 600;
-}
- .ca--cook:hover {
-     background: var(--accent-muted);
-     border-color: color-mix(in oklch, var(--accent) 20%, transparent);
-     color: var(--accent);
-}
+
  .cook {
      position: fixed;
      inset: 0;
