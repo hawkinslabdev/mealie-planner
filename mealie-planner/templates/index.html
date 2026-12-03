@@ -19,7 +19,7 @@
 </head>
 <body>
 
-<h1 class="sr-only">Mealie Planner</h1>
+<header><h1 class="sr-only">Mealie Planner</h1></header>
 <div x-data="planner()" x-init="$watch('modalOpen', v => v ? $data._lockBodyScroll() : $data._unlockBodyScroll()); $watch('quickAddOpen', v => v ? $data._lockBodyScroll() : $data._unlockBodyScroll()); $watch('settingsOpen', v => $data._onSettingsToggle(v))" x-cloak @keydown.window="onKeydown($event)">
 
   <nav class="navbar" x-ref="navbar" :class="{ 'navbar--haos': mode === 'haos', 'navbar--collapsed': navbarCollapsed }" @focusin="navbarCollapsed = false">
@@ -94,7 +94,7 @@
        x-transition:leave-start="opacity-100"
        x-transition:leave-end="opacity-0"
        @click.self="settingsOpen = false">
-    <div class="settings-panel" x-ref="settingsPanel">
+    <div class="settings-panel" x-ref="settingsPanel" role="dialog" aria-labelledby="settings-title">
       <div class="drag-handle" @touchstart.passive="_onSheetTouchStart($event, $refs.settingsPanel, () => { settingsOpen = false }, 719)">
         <div class="drag-pill"></div>
       </div>
@@ -109,7 +109,7 @@
         <p class="onboard-desc" x-text="t('onboard.desc')"></p>
       </div>
       <div class="settings-sheet-hdr">
-        <p class="settings-sheet-title" x-text="t('settings.title')"></p>
+        <p class="settings-sheet-title" id="settings-title" x-text="t('settings.title')"></p>
         <button @click="settingsOpen = false" class="icon-btn" :aria-label="t('modal.close')">
           <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -510,6 +510,44 @@
         <span class="mobile-range-end__line"></span>
       </div>
     </div>
+  <!-- recipe action menu -->
+  <div x-show="actionMenuOpen" class="action-menu" x-ref="actionMenu"
+       role="menu" :aria-label="actionMenuRecipe?.name"
+       @keydown="onActionMenuKeydown($event)"
+       @click.outside="actionMenuOpen = false"
+       :style="`left:${actionMenuX}px;top:${actionMenuY}px`"
+       x-transition:enter="transition ease-out duration-100"
+       x-transition:enter-start="opacity-0 scale-95"
+       x-transition:enter-end="opacity-100 scale-100"
+       x-transition:leave="transition ease-in duration-75"
+       x-transition:leave-start="opacity-100 scale-100"
+       x-transition:leave-end="opacity-0 scale-95">
+    <p class="action-menu__title" aria-hidden="true" x-show="actionMenuCtx || recipeActions.length > 0" x-text="t('actions.title')"></p>
+    <button class="action-menu__item action-menu__item--change" role="menuitem" tabindex="-1" x-show="actionMenuCtx" @click="actionMenuChange()">
+      <span x-text="t('planner.changeRecipe')"></span>
+    </button>
+    <a class="action-menu__item action-menu__item--desk" role="menuitem" tabindex="-1" x-show="actionMenuCtx" :href="getMealieLink(actionMenuRecipe?.slug)" target="_blank" @click="actionMenuOpen = false">
+      <span x-text="t('planner.openInMealie')"></span>
+      <span class="action-menu__badge">↗</span>
+    </a>
+    <template x-for="action in recipeActions" :key="action.id">
+      <button class="action-menu__item" role="menuitem" tabindex="-1"
+              @click="triggerRecipeAction(action.id, actionMenuRecipe.slug)"
+              :disabled="actionLoading === action.id">
+        <span x-text="action.name"></span>
+        <span class="action-menu__badge" x-show="action.action_type === 'link'">
+          <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </span>
+        <span class="action-menu__badge" x-show="actionLoading === action.id" style="font-size:.65rem;letter-spacing:.08em">…</span>
+      </button>
+    </template>
+    <button class="action-menu__item action-menu__item--desk action-menu__item--danger" role="menuitem" tabindex="-1" x-show="actionMenuCtx" @click="actionMenuRemove()">
+      <span x-text="t('planner.remove')"></span>
+    </button>
+  </div>
   </main>
   <!-- recipe modal -->
   <div x-show="modalOpen" class="modal-backdrop" @click.self="modalOpen = false"
@@ -692,45 +730,6 @@
         </div>
       </div>
     </template>
-  </div>
-
-  <!-- recipe action menu -->
-  <div x-show="actionMenuOpen" class="action-menu" x-ref="actionMenu"
-       role="menu" :aria-label="actionMenuRecipe?.name"
-       @keydown="onActionMenuKeydown($event)"
-       @click.outside="actionMenuOpen = false"
-       :style="`left:${actionMenuX}px;top:${actionMenuY}px`"
-       x-transition:enter="transition ease-out duration-100"
-       x-transition:enter-start="opacity-0 scale-95"
-       x-transition:enter-end="opacity-100 scale-100"
-       x-transition:leave="transition ease-in duration-75"
-       x-transition:leave-start="opacity-100 scale-100"
-       x-transition:leave-end="opacity-0 scale-95">
-    <p class="action-menu__title" aria-hidden="true" x-show="actionMenuCtx || recipeActions.length > 0" x-text="t('actions.title')"></p>
-    <button class="action-menu__item action-menu__item--change" role="menuitem" tabindex="-1" x-show="actionMenuCtx" @click="actionMenuChange()">
-      <span x-text="t('planner.changeRecipe')"></span>
-    </button>
-    <a class="action-menu__item action-menu__item--desk" role="menuitem" tabindex="-1" x-show="actionMenuCtx" :href="getMealieLink(actionMenuRecipe?.slug)" target="_blank" @click="actionMenuOpen = false">
-      <span x-text="t('planner.openInMealie')"></span>
-      <span class="action-menu__badge">↗</span>
-    </a>
-    <template x-for="action in recipeActions" :key="action.id">
-      <button class="action-menu__item" role="menuitem" tabindex="-1"
-              @click="triggerRecipeAction(action.id, actionMenuRecipe.slug)"
-              :disabled="actionLoading === action.id">
-        <span x-text="action.name"></span>
-        <span class="action-menu__badge" x-show="action.action_type === 'link'">
-          <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-            <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-          </svg>
-        </span>
-        <span class="action-menu__badge" x-show="actionLoading === action.id" style="font-size:.65rem;letter-spacing:.08em">…</span>
-      </button>
-    </template>
-    <button class="action-menu__item action-menu__item--desk action-menu__item--danger" role="menuitem" tabindex="-1" x-show="actionMenuCtx" @click="actionMenuRemove()">
-      <span x-text="t('planner.remove')"></span>
-    </button>
   </div>
 
   <!-- notifications: toasts -->

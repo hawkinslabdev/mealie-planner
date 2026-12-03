@@ -32,12 +32,13 @@
   --text-muted: oklch(68% 0.006 70);
   --text-subtle: oklch(62% 0.006 70);
   --accent: oklch(63% 0.14 58);
+  --accent-text: oklch(66% 0.14 58);
   --accent-muted: oklch(63% 0.14 58 / 0.12);
   --accent-cell: oklch(63% 0.14 58 / 0.08);
   --on-accent: oklch(98% 0.002 70);
   --chip-bf: oklch(74% 0.13 68);
   --chip-lu: oklch(67% 0.15 142);
-  --chip-di: oklch(60% 0.2 15);
+  --chip-di: oklch(64% 0.2 15);
   --chip-si: oklch(64% 0.11 195);
   --ok: oklch(67% 0.18 145);
   --warn: oklch(73% 0.15 72);
@@ -71,13 +72,14 @@
     --text-muted: oklch(46% 0.007 70);
     --text-subtle: oklch(43% 0.006 70);
     --accent: oklch(44% 0.15 55);
+    --accent-text: var(--accent);
     --accent-muted: oklch(44% 0.15 55 / 0.1);
     --accent-cell: oklch(44% 0.15 55 / 0.08);
     --on-accent: oklch(98% 0.002 70);
-    --chip-bf: oklch(50% 0.16 65);
+    --chip-bf: oklch(49% 0.16 65);
     --chip-lu: oklch(44% 0.18 142);
     --chip-di: oklch(44% 0.22 15);
-    --chip-si: oklch(46% 0.13 195);
+    --chip-si: oklch(45% 0.13 195);
     --ok: oklch(44% 0.2 145);
     --warn: oklch(48% 0.18 68);
     --err: oklch(42% 0.25 25);
@@ -95,29 +97,32 @@
   --text-muted: oklch(46% 0.007 70);
   --text-subtle: oklch(43% 0.006 70);
   --accent: oklch(44% 0.15 55);
+  --accent-text: var(--accent);
   --accent-muted: oklch(44% 0.15 55 / 0.1);
   --accent-cell: oklch(44% 0.15 55 / 0.08);
   --on-accent: oklch(98% 0.002 70);
-  --chip-bf: oklch(50% 0.16 65);
+  --chip-bf: oklch(49% 0.16 65);
   --chip-lu: oklch(44% 0.18 142);
   --chip-di: oklch(44% 0.22 15);
-  --chip-si: oklch(46% 0.13 195);
+  --chip-si: oklch(45% 0.13 195);
   --ok: oklch(44% 0.2 145);
   --warn: oklch(48% 0.18 68);
   --err: oklch(42% 0.25 25);
 }
 :root[data-accent="lavender"] {
   --accent: oklch(60% 0.11 275);
+  --accent-text: oklch(66% 0.11 275);
   --accent-muted: oklch(60% 0.11 275 / 0.12);
   --accent-cell: oklch(60% 0.11 275 / 0.08);
   --chip-bf: oklch(73% 0.09 42);
   --chip-lu: oklch(67% 0.11 158);
-  --chip-di: oklch(61% 0.18 348);
+  --chip-di: oklch(63% 0.18 348);
   --chip-si: oklch(65% 0.14 228);
 }
 @media (prefers-color-scheme: light) {
   :root[data-accent="lavender"]:not([data-theme="dark"]) {
     --accent: oklch(42% 0.12 275);
+    --accent-text: var(--accent);
     --accent-muted: oklch(42% 0.12 275 / 0.1);
     --accent-cell: oklch(42% 0.12 275 / 0.08);
     --chip-bf: oklch(46% 0.09 42);
@@ -128,6 +133,7 @@
 }
 :root[data-accent="lavender"][data-theme="light"] {
   --accent: oklch(42% 0.12 275);
+  --accent-text: var(--accent);
   --accent-muted: oklch(42% 0.12 275 / 0.1);
   --accent-cell: oklch(42% 0.12 275 / 0.08);
   --chip-bf: oklch(46% 0.09 42);
@@ -138,19 +144,21 @@
 
 :root[data-accent="sage"] {
   --accent: oklch(59% 0.12 145);
+  --accent-text: oklch(64% 0.12 145);
   --accent-muted: oklch(59% 0.12 145 / 0.12);
   --accent-cell: oklch(59% 0.12 145 / 0.08);
   --chip-bf: oklch(73% 0.17 78);
   --chip-lu: oklch(65% 0.17 105);
-  --chip-di: oklch(57% 0.17 22);
+  --chip-di: oklch(63% 0.17 22);
   --chip-si: oklch(63% 0.14 178);
 }
 @media (prefers-color-scheme: light) {
   :root[data-accent="sage"]:not([data-theme="dark"]) {
     --accent: oklch(41% 0.13 143);
+    --accent-text: var(--accent);
     --accent-muted: oklch(41% 0.13 143 / 0.1);
     --accent-cell: oklch(41% 0.13 143 / 0.08);
-    --chip-bf: oklch(49% 0.17 78);
+    --chip-bf: oklch(48% 0.17 78);
     --chip-lu: oklch(43% 0.17 105);
     --chip-di: oklch(40% 0.17 22);
     --chip-si: oklch(44% 0.14 178);
@@ -158,9 +166,10 @@
 }
 :root[data-accent="sage"][data-theme="light"] {
   --accent: oklch(41% 0.13 143);
+  --accent-text: var(--accent);
   --accent-muted: oklch(41% 0.13 143 / 0.1);
   --accent-cell: oklch(41% 0.13 143 / 0.08);
-  --chip-bf: oklch(49% 0.17 78);
+  --chip-bf: oklch(48% 0.17 78);
   --chip-lu: oklch(43% 0.17 105);
   --chip-di: oklch(40% 0.17 22);
   --chip-si: oklch(44% 0.14 178);
@@ -168,46 +177,51 @@
 
 :root[data-accent="terracotta"] {
   --accent: oklch(62% 0.13 34);
+  --accent-text: oklch(66% 0.13 34);
   --accent-muted: oklch(62% 0.13 34 / 0.12);
   --accent-cell: oklch(62% 0.13 34 / 0.08);
   --chip-bf: oklch(76% 0.18 82);
   --chip-lu: oklch(66% 0.18 136);
-  --chip-di: oklch(55% 0.14 248);
+  --chip-di: oklch(61% 0.14 248);
   --chip-si: oklch(64% 0.14 183);
 }
 @media (prefers-color-scheme: light) {
   :root[data-accent="terracotta"]:not([data-theme="dark"]) {
     --accent: oklch(44% 0.14 32);
+    --accent-text: var(--accent);
     --accent-muted: oklch(44% 0.14 32 / 0.1);
     --accent-cell: oklch(44% 0.14 32 / 0.08);
-    --chip-bf: oklch(51% 0.18 82);
+    --chip-bf: oklch(48% 0.18 82);
     --chip-lu: oklch(43% 0.18 136);
     --chip-di: oklch(39% 0.14 248);
-    --chip-si: oklch(45% 0.14 183);
+    --chip-si: oklch(44% 0.14 183);
   }
 }
 :root[data-accent="terracotta"][data-theme="light"] {
   --accent: oklch(44% 0.14 32);
+  --accent-text: var(--accent);
   --accent-muted: oklch(44% 0.14 32 / 0.1);
   --accent-cell: oklch(44% 0.14 32 / 0.08);
-  --chip-bf: oklch(51% 0.18 82);
+  --chip-bf: oklch(48% 0.18 82);
   --chip-lu: oklch(43% 0.18 136);
   --chip-di: oklch(39% 0.14 248);
-  --chip-si: oklch(45% 0.14 183);
+  --chip-si: oklch(44% 0.14 183);
 }
 
 :root[data-accent="slate"] {
   --accent: oklch(60% 0.09 228);
+  --accent-text: oklch(64% 0.09 228);
   --accent-muted: oklch(60% 0.09 228 / 0.12);
   --accent-cell: oklch(60% 0.09 228 / 0.08);
   --chip-bf: oklch(73% 0.14 52);
   --chip-lu: oklch(65% 0.12 152);
-  --chip-di: oklch(58% 0.18 10);
+  --chip-di: oklch(63% 0.18 10);
   --chip-si: oklch(63% 0.13 178);
 }
 @media (prefers-color-scheme: light) {
   :root[data-accent="slate"]:not([data-theme="dark"]) {
     --accent: oklch(42% 0.1 226);
+    --accent-text: var(--accent);
     --accent-muted: oklch(42% 0.1 226 / 0.1);
     --accent-cell: oklch(42% 0.1 226 / 0.08);
     --chip-bf: oklch(48% 0.14 52);
@@ -218,6 +232,7 @@
 }
 :root[data-accent="slate"][data-theme="light"] {
   --accent: oklch(42% 0.1 226);
+  --accent-text: var(--accent);
   --accent-muted: oklch(42% 0.1 226 / 0.1);
   --accent-cell: oklch(42% 0.1 226 / 0.08);
   --chip-bf: oklch(48% 0.14 52);
@@ -420,7 +435,7 @@ body {
     width: 20px;
     height: 20px;
     flex-shrink: 0;
-    color: var(--accent);
+    color: var(--accent-text);
     display: block;
   }
   .onboard-title {
@@ -473,7 +488,7 @@ body {
   .onboard-icon {
     display: block;
     margin: 0 auto var(--space-4);
-    color: var(--accent);
+    color: var(--accent-text);
     opacity: 0.8;
   }
   .onboard-title {
@@ -703,7 +718,7 @@ textarea.form-input {
 .btn-accent-outline {
   background: transparent;
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .btn-accent-outline:hover:not(:disabled) {
   background: var(--accent-muted);
@@ -731,7 +746,7 @@ textarea.form-input {
 .pill--on {
   background: var(--accent-muted);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .week-bar {
   display: flex;
@@ -1154,7 +1169,7 @@ textarea.form-input {
   transform: translateY(1px);
 }
 .ca--accent {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .ca--accent:hover {
   background: var(--accent-muted);
@@ -1185,7 +1200,7 @@ textarea.form-input {
   opacity: 1;
 }
 .cell-empty-btn:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   transform: scale(1.18) rotate(8deg);
 }
 .empty-state {
@@ -1344,7 +1359,7 @@ textarea.form-input {
   color: var(--text);
 }
 .mobile-week-day__label--today {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .mobile-week-day__date {
   font-size: 0.8125rem;
@@ -1354,7 +1369,7 @@ textarea.form-input {
 }
 .mobile-week-day--today .mobile-week-day__date {
   background: var(--accent-muted);
-  color: var(--accent);
+  color: var(--accent-text);
   border-radius: 100px;
   padding: 3px 10px;
   font-weight: 500;
@@ -1413,7 +1428,7 @@ textarea.form-input {
   text-decoration: none;
 }
 .mobile-recipe-link:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .mobile-recipe-acts {
   display: flex;
@@ -1444,7 +1459,7 @@ textarea.form-input {
   transition: color 0.14s;
 }
 .mobile-open-btn:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .mobile-slot-empty {
   font-size: var(--text-sm);
@@ -1641,7 +1656,7 @@ textarea.form-input {
 .modal-sparkle__icon {
   font-size: 1.375rem;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-text);
   flex-shrink: 0;
   transition:
     transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1670,7 +1685,7 @@ textarea.form-input {
 .modal-sparkle__title {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   line-height: 1.2;
 }
 .modal-sparkle__sub {
@@ -2061,7 +2076,7 @@ textarea.form-input {
   font-size: var(--text-xs);
   font-weight: 600;
   background: none;
-  color: var(--accent);
+  color: var(--accent-text);
   border: none;
   padding: 2px 0 2px 2px;
   margin-top: -2px;
@@ -2199,11 +2214,11 @@ a.action-menu__item {
   color: var(--text);
 }
 .theme-opt--on {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .theme-opt--on:hover {
   background: var(--accent-muted);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .lang-trigger {
   display: flex;
@@ -2511,7 +2526,7 @@ a.action-menu__item {
   opacity: 1;
 }
 .cell-create-btn:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-muted);
   border-color: color-mix(in oklch, var(--accent) 22%, transparent);
   transform: translateY(-1px);
@@ -2594,7 +2609,7 @@ a.action-menu__item {
 .qa-tab--on {
   background: var(--accent-muted);
   border-color: color-mix(in oklch, var(--accent) 25%, transparent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .qa-tab:focus-visible {
   outline: 2px solid var(--accent);
