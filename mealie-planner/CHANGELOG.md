@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0
+
+- Added dessert as a meal slot (#11)
+- Simplified meal cards on desktop: click to cook, more actions in the `···` menu
+- The recipe picker shows the full date
+- The planner shows 5 upcoming days by default
+- Fix: improved accessibility, contrast, and touch targets
+- Fix: action labels were clipped on meal cards (#35)
+- Fix: various tooltip and menu glitches
+
 ## 0.7.4
 
 - Automatically collapse mobile top-bar on scroll, thanks to @sringesh (#25)
