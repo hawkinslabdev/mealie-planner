@@ -453,6 +453,16 @@ class TestMealplan:
         assert r.status_code == 200
         assert r.json()["meal_type"] == "dinner"
 
+    async def test_post_dessert(self, client):
+        post = AsyncMock(return_value=SAMPLE_ENTRY)
+        with patch("routers.mealplan.mealie_post", new=post):
+            r = await client.post(
+                "/api/mealplan",
+                json={"date": "2025-06-01", "meal_type": "dessert", "recipe_id": RECIPE_UUID},
+            )
+        assert r.status_code == 200
+        assert post.call_args.args[1]["entryType"] == "dessert"
+
     async def test_post_invalid_meal_type(self, client):
         r = await client.post(
             "/api/mealplan",

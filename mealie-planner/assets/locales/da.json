@@ -51,7 +51,8 @@
         "breakfast": "Morgenmad",
         "lunch": "Frokost",
         "dinner": "Aftensmad",
-        "side": "Tilbehør"
+        "side": "Tilbehør",
+        "dessert": "Dessert"
     },
     "empty": {
         "title": "Planlæg din uge",

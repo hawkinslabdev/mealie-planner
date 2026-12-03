@@ -51,7 +51,8 @@
         "breakfast": "早餐",
         "lunch": "午餐",
         "dinner": "晚餐",
-        "side": "配菜"
+        "side": "配菜",
+        "dessert": "甜点"
     },
     "empty": {
         "title": "安排你的一周",

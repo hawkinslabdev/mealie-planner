@@ -176,7 +176,7 @@
         <div>
           <p class="section-label" x-text="t('settings.mealSlotsLabel')"></p>
           <div class="pill-row">
-            <template x-for="type in ['breakfast','lunch','dinner','side']" :key="type">
+            <template x-for="type in ['breakfast','lunch','dinner','side','dessert']" :key="type">
               <button @click="toggleMealType(type)" class="pill" :class="enabledMealTypes.includes(type) && 'pill--on'" x-text="t('meal.'+type)"></button>
             </template>
           </div>

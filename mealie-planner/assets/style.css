@@ -40,6 +40,7 @@
   --chip-lu: oklch(67% 0.15 142);
   --chip-di: oklch(64% 0.2 15);
   --chip-si: oklch(64% 0.11 195);
+  --chip-de: oklch(66% 0.15 330);
   --ok: oklch(67% 0.18 145);
   --warn: oklch(73% 0.15 72);
   --err: oklch(58% 0.22 28);
@@ -80,6 +81,7 @@
     --chip-lu: oklch(44% 0.18 142);
     --chip-di: oklch(44% 0.22 15);
     --chip-si: oklch(45% 0.13 195);
+    --chip-de: oklch(45% 0.17 330);
     --ok: oklch(44% 0.2 145);
     --warn: oklch(48% 0.18 68);
     --err: oklch(42% 0.25 25);
@@ -105,6 +107,7 @@
   --chip-lu: oklch(44% 0.18 142);
   --chip-di: oklch(44% 0.22 15);
   --chip-si: oklch(45% 0.13 195);
+  --chip-de: oklch(45% 0.17 330);
   --ok: oklch(44% 0.2 145);
   --warn: oklch(48% 0.18 68);
   --err: oklch(42% 0.25 25);
@@ -118,6 +121,7 @@
   --chip-lu: oklch(67% 0.11 158);
   --chip-di: oklch(63% 0.18 348);
   --chip-si: oklch(65% 0.14 228);
+  --chip-de: oklch(66% 0.15 300);
 }
 @media (prefers-color-scheme: light) {
   :root[data-accent="lavender"]:not([data-theme="dark"]) {
@@ -129,6 +133,7 @@
     --chip-lu: oklch(42% 0.11 158);
     --chip-di: oklch(44% 0.2 348);
     --chip-si: oklch(44% 0.14 228);
+    --chip-de: oklch(45% 0.17 300);
   }
 }
 :root[data-accent="lavender"][data-theme="light"] {
@@ -140,6 +145,7 @@
   --chip-lu: oklch(42% 0.11 158);
   --chip-di: oklch(44% 0.2 348);
   --chip-si: oklch(44% 0.14 228);
+  --chip-de: oklch(45% 0.17 300);
 }
 
 :root[data-accent="sage"] {
@@ -151,6 +157,7 @@
   --chip-lu: oklch(65% 0.17 105);
   --chip-di: oklch(63% 0.17 22);
   --chip-si: oklch(63% 0.14 178);
+  --chip-de: oklch(66% 0.15 330);
 }
 @media (prefers-color-scheme: light) {
   :root[data-accent="sage"]:not([data-theme="dark"]) {
@@ -162,6 +169,7 @@
     --chip-lu: oklch(43% 0.17 105);
     --chip-di: oklch(40% 0.17 22);
     --chip-si: oklch(44% 0.14 178);
+    --chip-de: oklch(45% 0.17 330);
   }
 }
 :root[data-accent="sage"][data-theme="light"] {
@@ -173,6 +181,7 @@
   --chip-lu: oklch(43% 0.17 105);
   --chip-di: oklch(40% 0.17 22);
   --chip-si: oklch(44% 0.14 178);
+  --chip-de: oklch(45% 0.17 330);
 }
 
 :root[data-accent="terracotta"] {
@@ -184,6 +193,7 @@
   --chip-lu: oklch(66% 0.18 136);
   --chip-di: oklch(61% 0.14 248);
   --chip-si: oklch(64% 0.14 183);
+  --chip-de: oklch(66% 0.15 330);
 }
 @media (prefers-color-scheme: light) {
   :root[data-accent="terracotta"]:not([data-theme="dark"]) {
@@ -195,6 +205,7 @@
     --chip-lu: oklch(43% 0.18 136);
     --chip-di: oklch(39% 0.14 248);
     --chip-si: oklch(44% 0.14 183);
+    --chip-de: oklch(45% 0.17 330);
   }
 }
 :root[data-accent="terracotta"][data-theme="light"] {
@@ -206,6 +217,7 @@
   --chip-lu: oklch(43% 0.18 136);
   --chip-di: oklch(39% 0.14 248);
   --chip-si: oklch(44% 0.14 183);
+  --chip-de: oklch(45% 0.17 330);
 }
 
 :root[data-accent="slate"] {
@@ -217,6 +229,7 @@
   --chip-lu: oklch(65% 0.12 152);
   --chip-di: oklch(63% 0.18 10);
   --chip-si: oklch(63% 0.13 178);
+  --chip-de: oklch(66% 0.15 300);
 }
 @media (prefers-color-scheme: light) {
   :root[data-accent="slate"]:not([data-theme="dark"]) {
@@ -228,6 +241,7 @@
     --chip-lu: oklch(42% 0.12 152);
     --chip-di: oklch(41% 0.2 10);
     --chip-si: oklch(44% 0.13 178);
+    --chip-de: oklch(45% 0.17 300);
   }
 }
 :root[data-accent="slate"][data-theme="light"] {
@@ -239,6 +253,7 @@
   --chip-lu: oklch(42% 0.12 152);
   --chip-di: oklch(41% 0.2 10);
   --chip-si: oklch(44% 0.13 178);
+  --chip-de: oklch(45% 0.17 300);
 }
 
 .accent-swatches {
@@ -927,6 +942,9 @@ textarea.form-input {
 .g-meal-lbl--side {
   color: var(--chip-si);
 }
+.g-meal-lbl--dessert {
+  color: var(--chip-de);
+}
 .g-meal-lbl::before {
   display: none;
 }
@@ -1395,6 +1413,9 @@ textarea.form-input {
 }
 .mobile-slot__type--side {
   color: var(--chip-si);
+}
+.mobile-slot__type--dessert {
+  color: var(--chip-de);
 }
 .mobile-recipe-row {
   display: flex;
@@ -1915,6 +1936,10 @@ textarea.form-input {
   background: color-mix(in oklch, var(--chip-si) 12%, var(--bg-muted));
   border-color: color-mix(in oklch, var(--chip-si) 25%, var(--border));
 }
+.chip--dessert {
+  background: color-mix(in oklch, var(--chip-de) 12%, var(--bg-muted));
+  border-color: color-mix(in oklch, var(--chip-de) 25%, var(--border));
+}
 .chip--orphaned {
   opacity: 0.5;
   cursor: default;
@@ -2401,6 +2426,11 @@ a.action-menu__item {
     0 0 0 3px color-mix(in oklch, var(--chip-si) 25%, transparent),
     0 2px 8px oklch(0% 0 0 / 0.12);
 }
+.chip--dessert:hover {
+  box-shadow:
+    0 0 0 3px color-mix(in oklch, var(--chip-de) 25%, transparent),
+    0 2px 8px oklch(0% 0 0 / 0.12);
+}
 .g-cell--breakfast:hover {
   background: color-mix(in oklch, var(--chip-bf) 6%, var(--bg-muted));
 }
@@ -2413,6 +2443,9 @@ a.action-menu__item {
 .g-cell--side:hover {
   background: color-mix(in oklch, var(--chip-si) 6%, var(--bg-muted));
 }
+.g-cell--dessert:hover {
+  background: color-mix(in oklch, var(--chip-de) 6%, var(--bg-muted));
+}
 .g-cell--today.g-cell--breakfast:hover {
   background: color-mix(in oklch, var(--chip-bf) 7%, var(--accent-cell));
 }
@@ -2424,6 +2457,9 @@ a.action-menu__item {
 }
 .g-cell--today.g-cell--side:hover {
   background: color-mix(in oklch, var(--chip-si) 7%, var(--accent-cell));
+}
+.g-cell--today.g-cell--dessert:hover {
+  background: color-mix(in oklch, var(--chip-de) 7%, var(--accent-cell));
 }
 .btn:active:not(:disabled) {
   transform: translateY(1px);

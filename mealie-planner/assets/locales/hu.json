@@ -51,7 +51,8 @@
         "breakfast": "Reggeli",
         "lunch": "Ebéd",
         "dinner": "Vacsora",
-        "side": "Köret"
+        "side": "Köret",
+        "dessert": "Desszert"
     },
     "empty": {
         "title": "Tervezd meg a heted",

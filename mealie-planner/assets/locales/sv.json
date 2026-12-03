@@ -51,7 +51,8 @@
         "breakfast": "Frukost",
         "lunch": "Lunch",
         "dinner": "Middag",
-        "side": "Tillbehör"
+        "side": "Tillbehör",
+        "dessert": "Efterrätt"
     },
     "empty": {
         "title": "Planera veckan",

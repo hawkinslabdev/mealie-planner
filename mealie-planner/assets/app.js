@@ -445,7 +445,7 @@ function planner() {
     _applyPlanEntries(entries) {
       const next = { ...this._slots };
       for (const d of this.days)
-        for (const mt of ["breakfast", "lunch", "dinner", "side"])
+        for (const mt of ["breakfast", "lunch", "dinner", "side", "dessert"])
           next[this.slotKey(d.date, mt)] = [];
       for (const e of entries) {
         const key = this.slotKey(e.date, e.meal_type);
@@ -1431,7 +1431,7 @@ function planner() {
     },
 
     toggleMealType(type) {
-      const order = ["breakfast", "lunch", "dinner", "side"];
+      const order = ["breakfast", "lunch", "dinner", "side", "dessert"];
       this.enabledMealTypes = this.enabledMealTypes.includes(type)
         ? this.enabledMealTypes.filter((t) => t !== type)
         : order.filter((t) => [...this.enabledMealTypes, type].includes(t));
@@ -1756,7 +1756,7 @@ function planner() {
         );
         const next = { ...this._slots };
         for (const d of batch)
-          for (const mt of ["breakfast", "lunch", "dinner", "side"])
+          for (const mt of ["breakfast", "lunch", "dinner", "side", "dessert"])
             next[this.slotKey(d.date, mt)] = [];
         for (const e of entries) {
           const key = this.slotKey(e.date, e.meal_type);

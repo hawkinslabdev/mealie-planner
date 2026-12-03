@@ -51,7 +51,8 @@
         "breakfast": "Frühstück",
         "lunch": "Mittagessen",
         "dinner": "Abendessen",
-        "side": "Beilage"
+        "side": "Beilage",
+        "dessert": "Dessert"
     },
     "empty": {
         "title": "Plane deine Woche",
