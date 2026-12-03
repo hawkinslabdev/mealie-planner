@@ -560,7 +560,7 @@
       <div class="modal-header">
         <div>
           <p class="modal-title" id="recipe-modal-title" x-text="modalMode === 'replace' ? t('modal.titleReplace') : t('modal.titleAdd')"></p>
-          <p class="modal-subtitle" x-text="(modalMt ? t('meal.' + modalMt) : '') + ' · ' + formatDate(modalDate)"></p>
+          <p class="modal-subtitle" x-text="t('modal.subtitle', {meal: modalMt ? t('meal.' + modalMt) : '', date: formatDate(modalDate, {weekday: 'long', day: 'numeric', month: 'long'})})"></p>
         </div>
         <button @click="modalOpen = false" class="icon-btn" :aria-label="t('modal.close')">
           <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>

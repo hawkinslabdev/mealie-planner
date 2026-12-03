@@ -84,6 +84,7 @@
     "modal": {
         "titleReplace": "Byt recept",
         "titleAdd": "Lägg till recept",
+        "subtitle": "{meal} för {date}",
         "close": "Stäng",
         "searchPlaceholder": "Sök recept…",
         "refreshingRecipes": "Uppdaterar recept",

@@ -84,6 +84,7 @@
     "modal": {
         "titleReplace": "Změnit recept",
         "titleAdd": "Přidat recept",
+        "subtitle": "{meal} na {date}",
         "searchPlaceholder": "Hledat recepty…",
         "refreshingRecipes": "Obnovování receptů",
         "noMatch": "Nenalezeny žádné recepty pro \"{q}\"",

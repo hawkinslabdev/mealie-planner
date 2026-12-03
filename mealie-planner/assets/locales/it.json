@@ -84,6 +84,7 @@
     "modal": {
         "titleReplace": "Cambia ricetta",
         "titleAdd": "Aggiungi ricetta",
+        "subtitle": "{meal} per {date}",
         "close": "Chiudi",
         "searchPlaceholder": "Cerca ricette…",
         "refreshingRecipes": "Aggiornamento delle ricette",

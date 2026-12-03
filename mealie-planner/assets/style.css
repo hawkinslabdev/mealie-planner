@@ -1547,7 +1547,6 @@ textarea.form-input {
   font-size: var(--text-xs);
   color: var(--text-muted);
   margin-top: 2px;
-  text-transform: capitalize;
 }
 .modal-search {
   padding: var(--space-3) var(--space-5);

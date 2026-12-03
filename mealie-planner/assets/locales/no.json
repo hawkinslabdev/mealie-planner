@@ -84,6 +84,7 @@
     "modal": {
         "titleReplace": "Bytt oppskrift",
         "titleAdd": "Legg til oppskrift",
+        "subtitle": "{meal} til {date}",
         "close": "Lukk",
         "searchPlaceholder": "Søk oppskrifter…",
         "refreshingRecipes": "Oppdaterer oppskrifter",

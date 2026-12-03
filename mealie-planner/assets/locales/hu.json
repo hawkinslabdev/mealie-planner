@@ -84,6 +84,7 @@
     "modal": {
         "titleReplace": "Recept cseréje",
         "titleAdd": "Recept hozzáadása",
+        "subtitle": "{meal} – {date}",
         "close": "Bezárás",
         "searchPlaceholder": "Receptek keresése…",
         "refreshingRecipes": "Receptek frissítése",

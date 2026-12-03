@@ -84,6 +84,7 @@
     "modal": {
         "titleReplace": "Rezept ändern",
         "titleAdd": "Rezept hinzufügen",
+        "subtitle": "{meal} für {date}",
         "searchPlaceholder": "Rezepte suchen…",
         "refreshingRecipes": "Rezepte werden aktualisiert",
         "noMatch": "Keine Rezepte für \"{q}\" gefunden",

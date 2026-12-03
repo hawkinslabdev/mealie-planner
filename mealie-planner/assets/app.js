@@ -1466,14 +1466,10 @@ function planner() {
     },
 
     /* format */
-    formatDate(dateStr) {
+    formatDate(dateStr, opts = { weekday: "short", month: "short", day: "numeric" }) {
       if (!dateStr) return "";
       const [y, m, d] = dateStr.split("-").map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString(this.intlLocale, {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-      });
+      return new Date(y, m - 1, d).toLocaleDateString(this.intlLocale, opts);
     },
     getMealieLink(slug) {
       if (!slug) return "#";

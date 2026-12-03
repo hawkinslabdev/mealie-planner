@@ -84,6 +84,7 @@
     "modal": {
         "titleReplace": "更换菜谱",
         "titleAdd": "添加菜谱",
+        "subtitle": "{date}的{meal}",
         "close": "关闭",
         "searchPlaceholder": "搜索菜谱…",
         "refreshingRecipes": "正在刷新菜谱",

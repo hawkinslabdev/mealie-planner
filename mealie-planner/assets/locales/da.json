@@ -84,6 +84,7 @@
     "modal": {
         "titleReplace": "Skift opskrift",
         "titleAdd": "Tilføj opskrift",
+        "subtitle": "{meal} til {date}",
         "close": "Luk",
         "searchPlaceholder": "Søg opskrifter…",
         "refreshingRecipes": "Opdaterer opskrifter",

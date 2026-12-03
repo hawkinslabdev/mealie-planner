@@ -84,6 +84,7 @@
     "modal": {
         "titleReplace": "Recept wijzigen",
         "titleAdd": "Recept toevoegen",
+        "subtitle": "{meal} voor {date}",
         "searchPlaceholder": "Recepten zoeken…",
         "refreshingRecipes": "Recepten vernieuwen",
         "noMatch": "Geen recepten gevonden voor \"{q}\"",
