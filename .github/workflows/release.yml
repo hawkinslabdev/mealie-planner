@@ -62,6 +62,18 @@ jobs:
             fi
           fi
 
+      # Runs before the version bump and tag push: a missing entry stops the release with nothing published.
+      - name: Require changelog entry
+        run: |
+          VERSION_BARE="${{ steps.get_tag.outputs.version }}"
+          VERSION_BARE="${VERSION_BARE#v}"
+          awk -v h="## ${VERSION_BARE}" '$0 == h {found=1; next} found && /^## /{exit} found{print}' mealie-planner/CHANGELOG.md \
+            | sed '/^[[:space:]]*$/d' > /tmp/changelog_entry.md
+          if [ ! -s /tmp/changelog_entry.md ]; then
+            echo "::error file=mealie-planner/CHANGELOG.md::No '## ${VERSION_BARE}' entry with content in CHANGELOG.md. Add it before releasing."
+            exit 1
+          fi
+
       - name: Bump version in config.yaml
         run: |
           VERSION="${{ steps.get_tag.outputs.version }}"
@@ -77,16 +89,6 @@ jobs:
           git diff --staged --quiet || git commit -m "chore: bump version to ${{ steps.get_tag.outputs.version }}"
           git tag -a ${{ steps.get_tag.outputs.version }} -m "Release ${{ steps.get_tag.outputs.version }}"
           git push origin HEAD:main ${{ steps.get_tag.outputs.version }}
-
-      - name: Extract changelog entry
-        run: |
-          VERSION_BARE="${{ steps.get_tag.outputs.version }}"
-          VERSION_BARE="${VERSION_BARE#v}"
-          awk "/^## ${VERSION_BARE}\$/{found=1; next} found && /^## /{exit} found{print}" mealie-planner/CHANGELOG.md \
-            | sed '/^[[:space:]]*$/d' > /tmp/changelog_entry.md
-          if [ ! -s /tmp/changelog_entry.md ]; then
-            echo "_No changelog entry found for ${VERSION_BARE}._" > /tmp/changelog_entry.md
-          fi
 
       - name: Build release notes
         run: |
