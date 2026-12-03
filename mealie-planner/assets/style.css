@@ -586,11 +586,9 @@ body {
   }
 }
 .section-label {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--text-subtle);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  color: var(--text);
   margin-bottom: var(--space-2);
 }
 .form-field {
@@ -898,10 +896,8 @@ textarea.form-input {
   writing-mode: vertical-lr;
   text-orientation: mixed;
   transform: rotate(180deg);
-  font-size: 0.625rem;
+  font-size: var(--text-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   overflow: hidden;
 }
 .g-meal-lbl--breakfast {
@@ -971,6 +967,7 @@ textarea.form-input {
   border-radius: 8px;
   padding: 8px 10px 8px 8px;
   width: 100%;
+  position: relative;
   box-shadow:
     0 1px 3px oklch(0% 0 0 / 0.2),
     0 0 0 1px oklch(0% 0 0 / 0.06);
@@ -1030,12 +1027,14 @@ textarea.form-input {
     align-items: flex-start;
   }
 }
+/* floats over the card end so a hidden button never steals width from the name */
 .chip__btn {
-  position: relative;
-  align-self: center;
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
   opacity: 0;
-  flex-shrink: 0;
-  background: none;
+  background: inherit;
   border: none;
   cursor: pointer;
   color: var(--text-subtle);
@@ -1071,18 +1070,10 @@ textarea.form-input {
 /* narrow day columns: drop the thumb and float the corner button so name and menu stay reachable */
 @container (max-width: 120px) {
   .chip {
-    position: relative;
     padding-right: 8px;
   }
   .chip__thumb {
     display: none;
-  }
-  .chip__btn {
-    position: absolute;
-    top: 50%;
-    right: 4px;
-    transform: translateY(-50%);
-    background: inherit;
   }
   .chip .chip__btn::before {
     inset: 0;
@@ -1356,10 +1347,8 @@ textarea.form-input {
   border-bottom: 1px solid var(--border-faint);
 }
 .mobile-slot__type {
-  font-size: 0.625rem;
+  font-size: var(--text-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   margin-bottom: var(--space-3);
   color: var(--text-subtle);
 }
@@ -1978,6 +1967,10 @@ textarea.form-input {
   }
 }
 @media (pointer: coarse) {
+  /* button is always visible on touch, so reserve room for it instead of covering the name */
+  .chip {
+    padding-right: 44px;
+  }
   .chip__btn {
     min-width: 36px;
     min-height: 36px;
@@ -1996,7 +1989,6 @@ textarea.form-input {
   .cell-acts {
     gap: 2px;
   }
-  /* narrow columns: button is always visible on touch, so reserve room for it instead of covering the name */
   @container (max-width: 120px) {
     .chip {
       padding-right: 36px;
@@ -2054,8 +2046,6 @@ textarea.form-input {
   padding: 2px 0 2px 2px;
   margin-top: -2px;
   cursor: pointer;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   transition: opacity 0.12s;
 }
 .undo-btn:hover {
@@ -2068,10 +2058,8 @@ textarea.form-input {
   position: absolute;
   top: 4px;
   right: 4px;
-  font-size: 0.5625rem;
+  font-size: 0.6875rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   background: var(--accent);
   color: var(--on-accent);
   border-radius: 4px;
@@ -2739,8 +2727,6 @@ a.action-menu__item {
   font-size: var(--text-xs);
   font-weight: 500;
   color: var(--text-subtle);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   padding: var(--space-1) var(--space-1) var(--space-2);
 }
 
