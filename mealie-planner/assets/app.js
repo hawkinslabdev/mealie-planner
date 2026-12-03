@@ -1430,6 +1430,61 @@ function planner() {
       this.editingConnection = !this.editingConnection;
     },
 
+    pillMore: { start: false, end: false },
+    _pillEdges() {
+      const r = this.$refs.pillRow;
+      if (!r) return;
+      // 1px slack: fractional scroll positions never reach the exact end.
+      this.pillMore = { start: r.scrollLeft > 1, end: r.scrollLeft + r.clientWidth < r.scrollWidth - 1 };
+    },
+    // Mouse drag-to-scroll; touch and trackpads scroll natively.
+    _pillDragStart(e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      const r = e.currentTarget;
+      const x0 = e.clientX;
+      const left0 = r.scrollLeft;
+      let moved = false;
+      const move = (ev) => {
+        if (!moved && Math.abs(ev.clientX - x0) < 4) return;
+        if (!moved) {
+          moved = true;
+          r.setPointerCapture(ev.pointerId);
+          r.classList.add("pill-row--dragging");
+        }
+        r.scrollLeft = left0 - (ev.clientX - x0);
+      };
+      const eatClick = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      const end = () => {
+        r.removeEventListener("pointermove", move);
+        r.removeEventListener("pointerup", end);
+        r.removeEventListener("pointercancel", end);
+        if (!moved) return;
+        r.classList.remove("pill-row--dragging");
+        // Swallow the click that follows the drag; drop the guard if no click comes.
+        r.addEventListener("click", eatClick, { capture: true, once: true });
+        setTimeout(() => r.removeEventListener("click", eatClick, { capture: true }));
+      };
+      r.addEventListener("pointermove", move);
+      r.addEventListener("pointerup", end);
+      r.addEventListener("pointercancel", end);
+    },
+    _pillScroll(dir) {
+      const r = this.$refs.pillRow;
+      const view = r.getBoundingClientRect();
+      const items = [...r.children].filter((el) => el.tagName === "BUTTON");
+      // Bring the first partly hidden toggle in that direction fully into view.
+      const target = dir > 0
+        ? items.find((el) => el.getBoundingClientRect().right > view.right - 1)
+        : items.findLast((el) => el.getBoundingClientRect().left < view.left + 1);
+      if (!target) return;
+      const t = target.getBoundingClientRect();
+      const pad = 32;
+      r.scrollBy({ left: dir > 0 ? t.right - view.right + pad : t.left - view.left - pad });
+    },
+
     toggleMealType(type) {
       const order = ["breakfast", "lunch", "dinner", "side", "dessert"];
       this.enabledMealTypes = this.enabledMealTypes.includes(type)

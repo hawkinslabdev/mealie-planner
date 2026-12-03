@@ -175,10 +175,15 @@
 
         <div>
           <p class="section-label" x-text="t('settings.mealSlotsLabel')"></p>
-          <div class="pill-row">
-            <template x-for="type in ['breakfast','lunch','dinner','side','dessert']" :key="type">
-              <button @click="toggleMealType(type)" class="pill" :class="enabledMealTypes.includes(type) && 'pill--on'" x-text="t('meal.'+type)"></button>
-            </template>
+          <div class="pill-scroller">
+            <!-- Mouse-only aids: keyboard Tab and touch swipe already reach every toggle. -->
+            <button type="button" class="pill-scroll pill-scroll--prev" tabindex="-1" aria-hidden="true" x-show="pillMore.start" @click="_pillScroll(-1)">‹</button>
+            <div class="pill-row" x-ref="pillRow" x-init="new ResizeObserver(() => _pillEdges()).observe($el)" @scroll.passive="_pillEdges()" @pointerdown="_pillDragStart($event)">
+              <template x-for="type in ['breakfast','lunch','dinner','side','dessert']" :key="type">
+                <button @click="toggleMealType(type)" class="btn btn-ghost" :class="enabledMealTypes.includes(type) && 'btn-ghost--on'" :aria-pressed="enabledMealTypes.includes(type)" x-text="t('meal.'+type)"></button>
+              </template>
+            </div>
+            <button type="button" class="pill-scroll pill-scroll--next" tabindex="-1" aria-hidden="true" x-show="pillMore.end" @click="_pillScroll(1)">›</button>
           </div>
         </div>
 
