@@ -128,7 +128,7 @@
                   <span>
                     <span x-show="mealieReachable">
                       <span x-text="t('settings.connected')"></span>
-                      <span x-show="mealieVersion" class="mealie-version" x-text="'· ' + mealieVersion"></span>
+                      <span x-show="mealieVersion" class="mealie-version" x-text="'(' + mealieVersion + ')'"></span>
                     </span>
                     <span x-show="!mealieReachable" x-text="t('settings.unreachable')"></span>
                   </span>
@@ -374,7 +374,6 @@
                         <div class="chip" :class="['chip--' + item.mt, entry.orphaned && 'chip--orphaned']"
                              :draggable="!entry.orphaned"
                              :role="!entry.orphaned && 'button'" :tabindex="entry.orphaned ? -1 : 0"
-                             :title="!entry.orphaned && t('planner.cook')"
                              @click="!entry.orphaned && openCook(entry)"
                              @keydown.enter.self="!entry.orphaned && openCook(entry)"
                              @dragstart="!entry.orphaned && onDragStart(item.date, item.mt, entry, $event)"
@@ -590,7 +589,7 @@
   <div x-show="tooltipRecipe" class="tooltip-floating"
        x-transition:enter.duration.150ms.opacity.scale.95
        x-transition:leave.duration.100ms.opacity.scale.95
-       :style="`left:${tooltipX}px;top:${tooltipY}px;transform:translateX(-50%) translateY(-100%) translateY(-8px)`">
+       :style="`left:${tooltipX}px;top:${tooltipY}px`">
     <p class="tooltip__name" x-text="tooltipRecipe?.name"></p>
     <p x-show="tooltipRecipe?.description" class="tooltip__desc" x-text="tooltipRecipe?.description"></p>
     <div x-show="tooltipRecipe?.tags?.length" class="tooltip__tags">

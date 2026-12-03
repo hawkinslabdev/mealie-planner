@@ -960,7 +960,7 @@ textarea.form-input {
 }
 .chip {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-2);
   background: var(--bg-muted);
   border: 1px solid var(--border);
@@ -1024,7 +1024,7 @@ textarea.form-input {
     flex-direction: column;
   }
   .g-cell__body .chip {
-    align-items: flex-start;
+    align-items: center;
   }
 }
 /* floats over the card end so a hidden button never steals width from the name */
@@ -1123,10 +1123,12 @@ textarea.form-input {
   padding: 0;
   justify-content: center;
 }
-.cell-acts:focus-within,
-.chip:focus-within .chip__btn {
+.cell-acts:focus-within {
   opacity: 1;
   transform: none;
+}
+.chip:focus-within .chip__btn {
+  opacity: 1;
 }
 .ca:hover {
   color: var(--text);
@@ -1908,6 +1910,9 @@ textarea.form-input {
   max-width: 280px;
   box-shadow: 0 8px 24px oklch(0% 0 0 / 0.4);
   pointer-events: none;
+  /* separate from transform so Alpine's scale transition can't drop the offset mid-animation */
+  translate: -50% calc(-100% - 8px);
+  transform-origin: bottom center;
 }
 .tooltip-floating::after {
   content: "";

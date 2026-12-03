@@ -968,7 +968,7 @@ function planner() {
 
     /* tooltip */
     showTooltip(entry, event) {
-      if (!entry) return;
+      if (!entry || this.actionMenuOpen) return;
       const recipe = this.allRecipes.find((r) => r.id === entry.recipe_id);
       if (!recipe) return;
       this.tooltipRecipe = recipe;
@@ -1480,6 +1480,7 @@ function planner() {
 
     openActionMenu(entry, event, date = null, mt = null) {
       if (!entry) return;
+      this.hideTooltip();
       this.actionMenuRecipe = {
         slug: entry.recipe_slug,
         name: entry.recipe_name,
