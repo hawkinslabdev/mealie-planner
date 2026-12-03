@@ -1008,8 +1008,8 @@ function planner() {
       this.$nextTick(() => this.$refs.cookPanel?.focus());
       if (cached) return;
       try {
-        this.cookRecipe = await this._fetch(
-          `/api/recipes/${entry.recipe_slug}`,
+        this.cookRecipe = this._prefixImg(
+          await this._fetch(`/api/recipes/${entry.recipe_slug}`),
         );
       } catch (e) {
         this.cookError = true;
