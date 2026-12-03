@@ -51,7 +51,8 @@
         "breakfast": "Colazione",
         "lunch": "Pranzo",
         "dinner": "Cena",
-        "side": "Contorno"
+        "side": "Contorno",
+        "dessert": "Dolce"
     },
     "empty": {
         "title": "Pianifica la tua settimana",

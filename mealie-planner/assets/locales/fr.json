@@ -51,7 +51,8 @@
         "breakfast": "Petit-déjeuner",
         "lunch": "Déjeuner",
         "dinner": "Dîner",
-        "side": "Accompagnement"
+        "side": "Accompagnement",
+        "dessert": "Dessert"
     },
     "empty": {
         "title": "Planifiez votre semaine",

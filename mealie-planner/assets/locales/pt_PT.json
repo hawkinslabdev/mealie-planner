@@ -51,7 +51,8 @@
         "breakfast": "Pequeno-almoço",
         "lunch": "Almoço",
         "dinner": "Jantar",
-        "side": "Acompanhamento"
+        "side": "Acompanhamento",
+        "dessert": "Sobremesa"
     },
     "empty": {
         "title": "Planeia a tua semana",

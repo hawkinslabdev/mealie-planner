@@ -51,7 +51,8 @@
         "breakfast": "Snídaně",
         "lunch": "Oběd",
         "dinner": "Večeře",
-        "side": "Příloha"
+        "side": "Příloha",
+        "dessert": "Dezert"
     },
     "empty": {
         "title": "Naplánujte si týden",

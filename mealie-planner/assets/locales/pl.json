@@ -51,7 +51,8 @@
         "breakfast": "Śniadanie",
         "lunch": "Lunch",
         "dinner": "Kolacja",
-        "side": "Dodatek"
+        "side": "Dodatek",
+        "dessert": "Deser"
     },
     "empty": {
         "title": "Zaplanuj swój tydzień",

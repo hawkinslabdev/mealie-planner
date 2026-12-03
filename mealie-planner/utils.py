@@ -77,7 +77,7 @@ _UUID_RE = re.compile(
     re.IGNORECASE,
 )
 _SLUG_RE = re.compile(r'^[a-zA-Z0-9_-]{1,200}$')
-VALID_MEAL_TYPES = {"breakfast", "lunch", "dinner", "side"}
+VALID_MEAL_TYPES = {"breakfast", "lunch", "dinner", "side", "dessert"}
 
 
 def require_uuid(val: str, name: str = "ID") -> None:

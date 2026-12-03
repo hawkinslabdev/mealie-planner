@@ -51,7 +51,8 @@
         "breakfast": "Ontbijt",
         "lunch": "Lunch",
         "dinner": "Diner",
-        "side": "Bijgerecht"
+        "side": "Bijgerecht",
+        "dessert": "Nagerecht"
     },
     "empty": {
         "title": "Plan je week",

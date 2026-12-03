@@ -51,7 +51,8 @@
         "breakfast": "Breakfast",
         "lunch": "Lunch",
         "dinner": "Dinner",
-        "side": "Side"
+        "side": "Side",
+        "dessert": "Dessert"
     },
     "empty": {
         "title": "Plan your week",

@@ -156,7 +156,7 @@ class MealPlanEntry(BaseModel):
     @classmethod
     def _check_meal_type(cls, v: str) -> str:
         if v not in VALID_MEAL_TYPES:
-            raise ValueError("Must be breakfast, lunch, dinner, or side.")
+            raise ValueError("Must be breakfast, lunch, dinner, side, or dessert.")
         return v
 
     @field_validator("recipe_id")
