@@ -14,7 +14,7 @@ In Mealie:
 In Planner:
 
 - [ ] Click the gear icon in the planner to open settings. 
-- [ ] Enter your Mealie URL and paste the token there. 
+- [ ] Enter your Mealie URL and paste the token you copied. 
 
 Once you save, it will sync your recipes and you are ready to go.
 
@@ -26,4 +26,4 @@ Drag and drop recipes to swap days, and (on desktop) use your arrow keys to move
 
 ## Managing the details
 
-By default, the planner only shows dinner. You can enable breakfast, lunch, or sides in the settings if you want to plan those too. The app refreshes your recipe list every hour, but if you have just added something new and want it to appear immediately, you can force a refresh in the recipe cache section of the settings.
+The planner displays dinner by default. Breakfast, lunch, side, and dessert are enabled under **Settings → Visible meal slots**. The recipe list will automatically refresh every hour. You can do this manually by clicking **Settings → Recipe library → Refresh**, which will the recipe list immediately.
