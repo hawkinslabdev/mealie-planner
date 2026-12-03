@@ -23,7 +23,7 @@ We want to make it incredibly simple to plan your meals for the week ahead. Mana
 3. Paste `https://github.com/hawkinslabdev/mealie-planner` and click **Add**
 4. Search for **Mealie Planner**, select it, and click **Install**
 
-When that's done then start the app, and enter your Mealie instance and [API key](https://docs.mealie.io/documentation/getting-started/api-usage/#getting-a-token).
+When that's done then start the app, and enter your Mealie instance and [API key](https://docs.mealie.io/documentation/getting-started/api-usage/#getting-a-token). These can be created on the `/user/profile/api-tokens` page.
 
 ### Docker Compose
 
@@ -54,10 +54,10 @@ Mealie Planner is a Home Assistant add-on, which falls *outside the scope* of HA
   
 </details>
 
-## License
-
-This project is licensed under the **AGPL 3.0** license. See [LICENSE](LICENSE) for details. This project is not affiliated with [Mealie](https://mealie.io).
-
 ## Contributing
 
 Contributions including ideas, bug reports, and pull requests are welcome. Please open an issue to discuss any proposed changes or identified issues.
+
+## License
+
+This project is licensed under the **AGPL 3.0** license. See [LICENSE](LICENSE) for details. This project is not affiliated with [Mealie](https://mealie.io).
