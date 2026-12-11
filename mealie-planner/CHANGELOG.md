@@ -3,6 +3,7 @@
 ## 0.8.1
 
 - Fix: recipe photos did not load in the cooking view when using Home Assistant
+- Fix: blank space above and below the recipe preview in the Home Assistant iOS app
 
 ## 0.8.0
 

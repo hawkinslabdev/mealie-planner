@@ -1,994 +1,2706 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="{{ locale.replace('_', '-') }}">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mealie Planner</title>
-  <script>history.scrollRestoration = 'manual';</script>
-  <script>
-    window._MP_I18N = {{ translations | tojson }};
-    window._MP_LOCALE = "{{ locale }}";
-    window._MP_VERSION = {{ app_version | tojson }};
-    const INGRESS_PATH = "{{ ingress_path }}";
-    function api(path) { return INGRESS_PATH + path; }
-  </script>
-  <script defer src="{{ ingress_path }}/assets/alpine.min.js"></script>
-  <link rel="preload" href="{{ ingress_path }}/assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="icon" href="{{ ingress_path }}/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="{{ ingress_path }}/assets/style.css">
-</head>
-<body>
-
-<header><h1 class="sr-only">Mealie Planner</h1></header>
-<div x-data="planner()" x-init="$watch('modalOpen', v => v ? $data._lockBodyScroll() : $data._unlockBodyScroll()); $watch('quickAddOpen', v => v ? $data._lockBodyScroll() : $data._unlockBodyScroll()); $watch('settingsOpen', v => $data._onSettingsToggle(v))" x-cloak @keydown.window="onKeydown($event)">
-
-  <nav class="navbar" x-ref="navbar" :class="{ 'navbar--haos': mode === 'haos', 'navbar--collapsed': navbarCollapsed }" @focusin="navbarCollapsed = false">
-    <span class="navbar-brand">
-      <span x-show="mode !== 'haos'">Mealie Planner</span>
-    </span>
-    <div class="navbar-end">
-      <div x-show="configured && !mealieReachable" class="navbar-status">
-        <button class="status-dot status-dot--warn" @click="settingsOpen = true">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/>
-            <line x1="1" y1="1" x2="23" y2="23"/>
-          </svg>
-          <span x-text="t('nav.unreachable')"></span>
-        </button>
-      </div>
-      <div style="position:relative">
-        <button @click="themeMenuOpen = !themeMenuOpen; if (themeMenuOpen) navbarCollapsed = false" class="icon-btn" :class="themeMenuOpen && 'active'" :title="'Theme: ' + colorTheme" :aria-expanded="themeMenuOpen" aria-haspopup="true">
-          <svg x-show="colorTheme === 'light'" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-          </svg>
-          <svg x-show="colorTheme === 'dark'" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <svg x-show="colorTheme === 'system'" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
-          </svg>
-        </button>
-        <div x-show="themeMenuOpen" @click.outside="themeMenuOpen = false" class="theme-menu"
-             x-transition:enter="transition ease-out duration-100"
-             x-transition:enter-start="opacity-0 scale-95"
-             x-transition:enter-end="opacity-100 scale-100"
-             x-transition:leave="transition ease-in duration-75"
-             x-transition:leave-start="opacity-100 scale-100"
-             x-transition:leave-end="opacity-0 scale-95">
-          <button @click="setTheme('system')" class="theme-opt" :class="colorTheme === 'system' && 'theme-opt--on'">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-            <span x-text="t('theme.system')"></span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mealie Planner</title>
+    <script>
+      history.scrollRestoration = "manual";
+    </script>
+    <script>
+      if (window.self !== window.top)
+        document.documentElement.classList.add("framed");
+    </script>
+    <script>
+      window._MP_I18N = {{ translations | tojson }};
+      window._MP_LOCALE = "{{ locale }}";
+      window._MP_VERSION = {{ app_version | tojson }};
+      const INGRESS_PATH = "{{ ingress_path }}";
+      function api(path) { return INGRESS_PATH + path; }
+    </script>
+    <script defer src="{{ ingress_path }}/assets/alpine.min.js"></script>
+    <link
+      rel="preload"
+      href="{{ ingress_path }}/assets/fonts/dm-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" href="{{ ingress_path }}/favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="{{ ingress_path }}/assets/style.css" />
+  </head>
+  <body>
+    <header><h1 class="sr-only">Mealie Planner</h1></header>
+    <div
+      x-data="planner()"
+      x-init="$watch('modalOpen', v => v ? $data._lockBodyScroll() : $data._unlockBodyScroll()); $watch('quickAddOpen', v => v ? $data._lockBodyScroll() : $data._unlockBodyScroll()); $watch('settingsOpen', v => $data._onSettingsToggle(v))"
+      x-cloak
+      @keydown.window="onKeydown($event)"
+    >
+      <nav
+        class="navbar"
+        x-ref="navbar"
+        :class="{ 'navbar--haos': mode === 'haos', 'navbar--collapsed': navbarCollapsed }"
+        @focusin="navbarCollapsed = false"
+      >
+        <span class="navbar-brand">
+          <span x-show="mode !== 'haos'">Mealie Planner</span>
+        </span>
+        <div class="navbar-end">
+          <div x-show="configured && !mealieReachable" class="navbar-status">
+            <button
+              class="status-dot status-dot--warn"
+              @click="settingsOpen = true"
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"
+                />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+              <span x-text="t('nav.unreachable')"></span>
+            </button>
+          </div>
+          <div style="position: relative">
+            <button
+              @click="themeMenuOpen = !themeMenuOpen; if (themeMenuOpen) navbarCollapsed = false"
+              class="icon-btn"
+              :class="themeMenuOpen && 'active'"
+              :title="'Theme: ' + colorTheme"
+              :aria-expanded="themeMenuOpen"
+              aria-haspopup="true"
+            >
+              <svg
+                x-show="colorTheme === 'light'"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                />
+              </svg>
+              <svg
+                x-show="colorTheme === 'dark'"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <svg
+                x-show="colorTheme === 'system'"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+            </button>
+            <div
+              x-show="themeMenuOpen"
+              @click.outside="themeMenuOpen = false"
+              class="theme-menu"
+              x-transition:enter="transition ease-out duration-100"
+              x-transition:enter-start="opacity-0 scale-95"
+              x-transition:enter-end="opacity-100 scale-100"
+              x-transition:leave="transition ease-in duration-75"
+              x-transition:leave-start="opacity-100 scale-100"
+              x-transition:leave-end="opacity-0 scale-95"
+            >
+              <button
+                @click="setTheme('system')"
+                class="theme-opt"
+                :class="colorTheme === 'system' && 'theme-opt--on'"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <path d="M8 21h8M12 17v4" />
+                </svg>
+                <span x-text="t('theme.system')"></span>
+              </button>
+              <button
+                @click="setTheme('light')"
+                class="theme-opt"
+                :class="colorTheme === 'light' && 'theme-opt--on'"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path
+                    d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                  />
+                </svg>
+                <span x-text="t('theme.light')"></span>
+              </button>
+              <button
+                @click="setTheme('dark')"
+                class="theme-opt"
+                :class="colorTheme === 'dark' && 'theme-opt--on'"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <span x-text="t('theme.dark')"></span>
+              </button>
+            </div>
+          </div>
+          <button
+            @click="settingsOpen = !settingsOpen"
+            class="icon-btn"
+            :class="settingsOpen && 'active'"
+            :aria-label="t('nav.settings')"
+            :aria-expanded="settingsOpen"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
           </button>
-          <button @click="setTheme('light')" class="theme-opt" :class="colorTheme === 'light' && 'theme-opt--on'">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-            <span x-text="t('theme.light')"></span>
-          </button>
-          <button @click="setTheme('dark')" class="theme-opt" :class="colorTheme === 'dark' && 'theme-opt--on'">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <span x-text="t('theme.dark')"></span>
+          <button
+            id="logout-btn"
+            class="icon-btn"
+            :aria-label="t('nav.logout')"
+            x-show="mode !== 'haos'"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
           </button>
         </div>
-      </div>
-      <button @click="settingsOpen = !settingsOpen" class="icon-btn" :class="settingsOpen && 'active'" :aria-label="t('nav.settings')" :aria-expanded="settingsOpen">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </button>
-      <button id="logout-btn" class="icon-btn" :aria-label="t('nav.logout')" x-show="mode !== 'haos'">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-          <polyline points="16 17 21 12 16 7"/>
-          <line x1="21" y1="12" x2="9" y2="12"/>
-        </svg>
-      </button>
-    </div>
-  </nav>
+      </nav>
 
-  <div x-show="settingsOpen" class="settings-wrap"
-       :class="!configured && 'settings-wrap--first-run'"
-       x-transition:enter="transition ease-out duration-150"
-       x-transition:enter-start="opacity-0"
-       x-transition:enter-end="opacity-100"
-       x-transition:leave="transition ease-in duration-100"
-       x-transition:leave-start="opacity-100"
-       x-transition:leave-end="opacity-0"
-       @click.self="settingsOpen = false">
-    <div class="settings-panel" x-ref="settingsPanel" role="dialog" aria-labelledby="settings-title">
-      <div class="drag-handle" @touchstart.passive="_onSheetTouchStart($event, $refs.settingsPanel, () => { settingsOpen = false }, 719)">
-        <div class="drag-pill"></div>
-      </div>
-      <div class="onboard-welcome" x-show="!configured">
-        <svg class="onboard-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="8" y1="2" x2="8" y2="22"/>
-          <path d="M5 2v6a3 3 0 0 0 6 0V2"/>
-          <line x1="16" y1="2" x2="16" y2="22"/>
-          <path d="M19 7V2l-3 5"/>
-        </svg>
-        <h2 class="onboard-title" x-text="t('onboard.title')"></h2>
-        <p class="onboard-desc" x-text="t('onboard.desc')"></p>
-      </div>
-      <div class="settings-sheet-hdr">
-        <p class="settings-sheet-title" id="settings-title" x-text="t('settings.title')"></p>
-        <button @click="settingsOpen = false" class="icon-btn" :aria-label="t('modal.close')">
-          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="settings-inner">
-
-        <div>
-          <p class="section-label" x-text="t('settings.connectionLabel')"></p>
-          <template x-if="mode === 'docker'">
-            <div class="notice" x-html="t('settings.dockerNotice')"></div>
-          </template>
-          <template x-if="mode === 'haos'">
-            <div class="form-stack">
-              <template x-if="configured">
-                <div class="notice" style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)">
-                  <span>
-                    <span x-show="mealieReachable">
-                      <span x-text="t('settings.connected')"></span>
-                      <span x-show="mealieVersion" class="mealie-version" x-text="'(' + mealieVersion + ')'"></span>
-                    </span>
-                    <span x-show="!mealieReachable" x-text="t('settings.unreachable')"></span>
-                  </span>
-                  <button @click="toggleEditConnection()" class="btn btn-ghost" :aria-expanded="editingConnection" x-text="editingConnection ? t('settings.btnCancel') : t('settings.btnEdit')"></button>
-                </div>
+      <div
+        x-show="settingsOpen"
+        class="settings-wrap"
+        :class="!configured && 'settings-wrap--first-run'"
+        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-100"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        @click.self="settingsOpen = false"
+      >
+        <div
+          class="settings-panel"
+          x-ref="settingsPanel"
+          role="dialog"
+          aria-labelledby="settings-title"
+        >
+          <div
+            class="drag-handle"
+            @touchstart.passive="_onSheetTouchStart($event, $refs.settingsPanel, () => { settingsOpen = false }, 719)"
+          >
+            <div class="drag-pill"></div>
+          </div>
+          <div class="onboard-welcome" x-show="!configured">
+            <svg
+              class="onboard-icon"
+              width="40"
+              height="40"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="8" y1="2" x2="8" y2="22" />
+              <path d="M5 2v6a3 3 0 0 0 6 0V2" />
+              <line x1="16" y1="2" x2="16" y2="22" />
+              <path d="M19 7V2l-3 5" />
+            </svg>
+            <h2 class="onboard-title" x-text="t('onboard.title')"></h2>
+            <p class="onboard-desc" x-text="t('onboard.desc')"></p>
+          </div>
+          <div class="settings-sheet-hdr">
+            <p
+              class="settings-sheet-title"
+              id="settings-title"
+              x-text="t('settings.title')"
+            ></p>
+            <button
+              @click="settingsOpen = false"
+              class="icon-btn"
+              :aria-label="t('modal.close')"
+            >
+              <svg
+                width="15"
+                height="15"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+          <div class="settings-inner">
+            <div>
+              <p
+                class="section-label"
+                x-text="t('settings.connectionLabel')"
+              ></p>
+              <template x-if="mode === 'docker'">
+                <div class="notice" x-html="t('settings.dockerNotice')"></div>
               </template>
-              <template x-if="!configured || editingConnection">
+              <template x-if="mode === 'haos'">
                 <div class="form-stack">
-                  <div class="form-field">
-                    <label class="form-label" for="mealie-url" x-text="t('settings.urlLabel')"></label>
-                    <input id="mealie-url" type="url" x-model="settingsForm.mealie_url" placeholder="https://mealie.yourdomain.com" class="form-input">
-                  </div>
-                  <div class="form-field">
-                    <label class="form-label" for="mealie-token" x-text="t('settings.tokenLabel')"></label>
-                    <input id="mealie-token" type="password" x-model="settingsForm.api_token"
-                           :placeholder="configured ? t('settings.tokenPlaceholderUpdate') : t('settings.tokenPlaceholderNew')"
-                           class="form-input">
-                  </div>
-                  <p x-show="settingsError" class="error-msg" x-text="settingsError"></p>
-                  <button @click="saveSettings()" :disabled="settingsSaving" class="btn btn-primary btn-full">
-                    <span x-show="!settingsSaving" x-text="configured ? t('settings.btnUpdate') : t('settings.btnSave')"></span>
-                    <span x-show="settingsSaving" x-text="t('settings.btnValidating')"></span>
-                  </button>
-                </div>
-              </template>
-            </div>
-          </template>
-        </div>
-
-        <div class="settings-day-range">
-          <p class="section-label" x-text="t('settings.dayRangeLabel')"></p>
-          <div class="form-stack">
-            <div class="form-field">
-              <label class="form-label" for="past-days" x-text="t('settings.pastDays', {n: pastDays})"></label>
-              <input id="past-days" type="range" min="0" max="14" step="1" x-model.number="pastDays" @change="rebuildAndReload()" style="width:100%;accent-color:var(--accent)">
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="future-days" x-text="t('settings.futureDays', {n: futureDays})"></label>
-              <input id="future-days" type="range" min="0" max="14" step="1" x-model.number="futureDays" @change="rebuildAndReload()" style="width:100%;accent-color:var(--accent)">
-            </div>
-            <p class="tip-keyboard-only" style="font-size:var(--text-xs);color:var(--text-subtle)" x-text="t('settings.tipKeyboard')"></p>
-          </div>
-        </div>
-
-        <div>
-          <p class="section-label" x-text="t('settings.mealSlotsLabel')"></p>
-          <div class="pill-scroller">
-            <!-- Mouse-only aids: keyboard Tab and touch swipe already reach every toggle. -->
-            <button type="button" class="pill-scroll pill-scroll--prev" tabindex="-1" aria-hidden="true" x-show="pillMore.start" @click="_pillScroll(-1)">‹</button>
-            <div class="pill-row" x-ref="pillRow" x-init="new ResizeObserver(() => _pillEdges()).observe($el)" @scroll.passive="_pillEdges()" @pointerdown="_pillDragStart($event)">
-              <template x-for="type in ['breakfast','lunch','dinner','side','dessert']" :key="type">
-                <button @click="toggleMealType(type)" class="btn btn-ghost" :class="enabledMealTypes.includes(type) && 'btn-ghost--on'" :aria-pressed="enabledMealTypes.includes(type)" x-text="t('meal.'+type)"></button>
-              </template>
-            </div>
-            <button type="button" class="pill-scroll pill-scroll--next" tabindex="-1" aria-hidden="true" x-show="pillMore.end" @click="_pillScroll(1)">›</button>
-          </div>
-        </div>
-
-        <div>
-          <p class="section-label" x-text="t('settings.cacheLabel')"></p>
-          <div style="display:flex;align-items:center;gap:var(--space-3)">
-            <button @click="refreshCache()" :disabled="cacheRefreshing" class="btn btn-ghost">
-              <span x-show="!cacheRefreshing" x-text="t('settings.cacheRefresh')"></span>
-              <span x-show="cacheRefreshing" x-text="t('settings.cacheRefreshing')"></span>
-            </button>
-            <span x-show="cacheCount !== null" style="font-size:var(--text-sm);color:var(--text-muted)" x-text="t('settings.recipesCount', {n: cacheCount})"></span>
-          </div>
-        </div>
-
-        <div>
-          <p class="section-label" x-text="t('settings.optionsLabel')"></p>
-          <div class="opt-row">
-            <span class="opt-label" x-text="t('settings.showQuickAdd')"></span>
-            <button role="switch" :aria-checked="showQuickAdd"
-                    class="opt-toggle" :class="showQuickAdd && 'opt-toggle--on'"
-                    @click="showQuickAdd = !showQuickAdd; _saveSettings({show_quick_add: showQuickAdd})"
-                    :title="t('settings.showQuickAdd')"></button>
-          </div>
-        </div>
-
-        <div>
-          <p class="section-label" x-text="t('settings.accentLabel')"></p>
-          <div class="accent-swatches">
-            <button class="accent-swatch" :class="accentTheme === 'amber' && 'accent-swatch--on'"
-                    style="--sw: oklch(63% 0.14 58)" @click="setAccentTheme('amber')" title="Amber">
-              <svg x-show="accentTheme === 'amber'" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 13l4 4L19 7"/>
-              </svg>
-            </button>
-            <button class="accent-swatch" :class="accentTheme === 'lavender' && 'accent-swatch--on'"
-                    style="--sw: oklch(60% 0.11 275)" @click="setAccentTheme('lavender')" title="Lavender">
-              <svg x-show="accentTheme === 'lavender'" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 13l4 4L19 7"/>
-              </svg>
-            </button>
-            <button class="accent-swatch" :class="accentTheme === 'sage' && 'accent-swatch--on'"
-                    style="--sw: oklch(59% 0.12 145)" @click="setAccentTheme('sage')" title="Sage">
-              <svg x-show="accentTheme === 'sage'" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 13l4 4L19 7"/>
-              </svg>
-            </button>
-            <button class="accent-swatch" :class="accentTheme === 'terracotta' && 'accent-swatch--on'"
-                    style="--sw: oklch(62% 0.13 34)" @click="setAccentTheme('terracotta')" title="Terracotta">
-              <svg x-show="accentTheme === 'terracotta'" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 13l4 4L19 7"/>
-              </svg>
-            </button>
-            <button class="accent-swatch" :class="accentTheme === 'slate' && 'accent-swatch--on'"
-                    style="--sw: oklch(60% 0.09 228)" @click="setAccentTheme('slate')" title="Slate">
-              <svg x-show="accentTheme === 'slate'" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 13l4 4L19 7"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <p class="section-label" x-text="t('settings.languageLabel')"></p>
-          <div class="form-field" style="position:relative" x-ref="langFieldWrap">
-            <button class="form-input lang-trigger"
-                    @click="langMenuOpen = !langMenuOpen; if (langMenuOpen) { langSearch = ''; $nextTick(() => { $refs.langSearchInput?.focus(); _scrollLangMenuIntoView(); }); }"
-                    :aria-expanded="langMenuOpen" aria-haspopup="listbox">
-              <span x-text="LOCALE_NAMES[locale]"></span>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" :style="langMenuOpen && 'transform:rotate(180deg)'"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div x-show="langMenuOpen" @click.outside="langMenuOpen = false" class="lang-menu" x-ref="langMenu"
-                 x-transition:enter="transition ease-out duration-100"
-                 x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100"
-                 x-transition:leave="transition ease-in duration-75"
-                 x-transition:leave-start="opacity-100 scale-100"
-                 x-transition:leave-end="opacity-0 scale-95">
-              <input type="text" x-model="langSearch" x-ref="langSearchInput"
-                     class="lang-search" :placeholder="t('settings.languageSearch')" @click.stop>
-              <div class="lang-opts" role="listbox">
-                <template x-for="code in SUPPORTED_LOCALES.filter(c => !langSearch || LOCALE_NAMES[c].toLowerCase().includes(langSearch.toLowerCase()))" :key="code">
-                  <button class="theme-opt" :class="code === locale && 'theme-opt--on'"
-                          role="option" :aria-selected="code === locale"
-                          @click="setLocale(code); langMenuOpen = false"
-                          x-text="LOCALE_NAMES[code]"></button>
-                </template>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <p class="section-label" x-text="t('settings.sourceLabel')"></p>
-          <div class="form-field" style="flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap;">
-            <a href="https://github.com/hawkinslabdev/mealie-planner" target="_blank" rel="noopener noreferrer" class="form-label" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-              <span x-text="t('settings.github')"></span>
-            </a>
-            <a href="https://github.com/hawkinslabdev/mealie-planner/issues/new" target="_blank" rel="noopener noreferrer" class="form-label" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              <span x-text="appVersion ? t('settings.reportIssue') + ' (v' + appVersion + ')' : t('settings.reportIssue')"></span>
-            </a>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <div x-show="initialized && !configured && !settingsOpen" class="empty-state">
-    <svg class="empty-state__art" width="130" height="82" viewBox="0 0 130 82" fill="none" aria-hidden="true">
-      <!-- Breakfast row: amber -->
-      <rect x="0" y="0" width="38" height="28" rx="7" fill="var(--chip-bf)" opacity="0.15"/>
-      <rect x="0" y="0" width="38" height="28" rx="7" stroke="var(--chip-bf)" stroke-width="1.2" opacity="0.5"/>
-      <rect x="8" y="7" width="18" height="4" rx="2" fill="var(--chip-bf)" opacity="0.65"/>
-      <rect x="8" y="15" width="12" height="3" rx="1.5" fill="var(--chip-bf)" opacity="0.4"/>
-      <!-- Lunch row: green -->
-      <rect x="46" y="0" width="38" height="28" rx="7" fill="var(--chip-lu)" opacity="0.15"/>
-      <rect x="46" y="0" width="38" height="28" rx="7" stroke="var(--chip-lu)" stroke-width="1.2" opacity="0.5"/>
-      <rect x="54" y="7" width="20" height="4" rx="2" fill="var(--chip-lu)" opacity="0.65"/>
-      <rect x="54" y="15" width="14" height="3" rx="1.5" fill="var(--chip-lu)" opacity="0.4"/>
-      <!-- Empty slot -->
-      <rect x="92" y="0" width="38" height="28" rx="7" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3.5 2.5"/>
-      <line x1="111" y1="8" x2="111" y2="20" stroke="var(--text-subtle)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
-      <line x1="105" y1="14" x2="117" y2="14" stroke="var(--text-subtle)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
-      <!-- Dinner row: tomato -->
-      <rect x="0" y="36" width="38" height="28" rx="7" fill="var(--chip-di)" opacity="0.15"/>
-      <rect x="0" y="36" width="38" height="28" rx="7" stroke="var(--chip-di)" stroke-width="1.2" opacity="0.5"/>
-      <rect x="8" y="43" width="22" height="4" rx="2" fill="var(--chip-di)" opacity="0.65"/>
-      <rect x="8" y="51" width="14" height="3" rx="1.5" fill="var(--chip-di)" opacity="0.4"/>
-      <!-- Empty slot -->
-      <rect x="46" y="36" width="38" height="28" rx="7" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3.5 2.5"/>
-      <line x1="65" y1="44" x2="65" y2="56" stroke="var(--text-subtle)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
-      <line x1="59" y1="50" x2="71" y2="50" stroke="var(--text-subtle)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
-      <!-- Side row: teal -->
-      <rect x="92" y="36" width="38" height="28" rx="7" fill="var(--chip-si)" opacity="0.15"/>
-      <rect x="92" y="36" width="38" height="28" rx="7" stroke="var(--chip-si)" stroke-width="1.2" opacity="0.5"/>
-      <rect x="100" y="43" width="16" height="4" rx="2" fill="var(--chip-si)" opacity="0.65"/>
-      <rect x="100" y="51" width="10" height="3" rx="1.5" fill="var(--chip-si)" opacity="0.4"/>
-    </svg>
-    <p class="empty-state__title" x-text="t('empty.title')"></p>
-    <p class="empty-state__desc" x-text="t('empty.desc')"></p>
-    <button @click="settingsOpen = true" class="btn btn-primary" x-text="t('empty.btn')"></button>
-  </div>
-
-  <!-- planner -->
-  <main x-show="configured">
-
-    <div x-show="planError" class="banner banner--error">
-      <span class="banner__msg" x-text="planError"></span>
-      <button class="banner__retry" @click="loadMealPlan()" x-text="t('planner.retry')"></button>
-    </div>
-
-    <div class="week-bar">
-      <button class="week-nav-btn" @click="shiftPeriod(-1)" :aria-label="t('planner.prevPeriod')">
-        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-      </button>
-      <button class="week-nav-btn" @click="shiftPeriod(1)" :aria-label="t('planner.nextPeriod')">
-        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-      </button>
-      <span class="week-range" x-text="weekRangeLabel"></span>
-      <span x-show="planRefreshing" class="plan-refreshing" :aria-label="t('planner.updatingPlan')">
-        <svg class="plan-refreshing__spin" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-      </span>
-      <button x-show="dayOffset !== 0" @click="goToToday()" class="week-nav-btn" x-text="t('planner.goToToday')"></button>
-    </div>
-    <div x-show="enabledMealTypes.length === 0" class="no-slots" x-text="t('planner.noSlotsEnabled')"></div>
-
-    <div class="planner-wrap" x-show="enabledMealTypes.length > 0">
-      <div class="planner-grid" :style="`grid-template-columns: 68px repeat(${days.length}, minmax(100px, 1fr))`">
-        <template x-for="(item, idx) in gridItems" :key="idx">
-          <div :class="cellClass(item)">
-            <template x-if="item.t === 'dh'">
-              <div>
-                <p class="g-day-hdr__wd" x-text="item.wd"></p>
-                <p class="g-day-hdr__num" x-text="item.dn"></p>
-              </div>
-            </template>
-            <template x-if="item.t === 'ml'">
-              <span x-text="t('meal.'+item.mt)"></span>
-            </template>
-            <template x-if="item.t === 'cell'">
-              <div style="position:relative;height:100%"
-                   @dragover.prevent="onDragOver($event)"
-                   @dragleave="onDragLeave($event)"
-                   @drop="onDrop(item.date, item.mt)"
-                   @click="setActiveCell(item.date, item.mt)">
-                <div x-show="planLoading" class="skel skel--full"></div>
-                <template x-if="!planLoading">
-                  <div class="g-cell__body">
-                    <template x-for="(entry, idx) in getSlot(item.date, item.mt)" :key="entry.id || idx">
-                      <div class="chip-wrap">
-                        <div class="chip" :class="['chip--' + item.mt, entry.orphaned && 'chip--orphaned']"
-                             :draggable="!entry.orphaned"
-                             @click="!entry.orphaned && openCook(entry)"
-                             @dragstart="!entry.orphaned && onDragStart(item.date, item.mt, entry, $event)"
-                             @dragend="!entry.orphaned && onDragEnd()"
-                             @mouseenter="!entry.orphaned && showTooltip(entry, $event)"
-                             @mouseleave="!entry.orphaned && hideTooltip()">
-                          <img x-show="!entry.orphaned" class="chip__thumb" :src="entry.image_url" alt="" loading="lazy" decoding="async" @error="_imgError($event, entry.recipe_name)">
-                          <button type="button" class="chip__open" :disabled="!!entry.orphaned" :aria-label="!entry.orphaned && (t('planner.cook') + ': ' + entry.recipe_name)">
-                            <span class="chip__name" x-text="entry.orphaned ? t('planner.recipeDeleted') : entry.recipe_name"></span>
-                          </button>
-                          <button x-show="entry.orphaned" class="chip__btn" @click.stop="removeRecipe(item.date, item.mt, entry.id)" :aria-label="t('planner.remove')" :title="t('planner.remove')">
-                            <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                          </button>
-                          <button x-show="!entry.orphaned" class="chip__btn" @click.stop="openActionMenu(entry, $event, item.date, item.mt)" :aria-label="t('actions.title') + ': ' + entry.recipe_name" :title="t('actions.title')" aria-haspopup="menu" :aria-expanded="actionMenuOpen && actionMenuCtx?.entry?.id === entry.id">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-                          </button>
-                        </div>
-                      </div>
-                    </template>
-                    <div x-show="isSparkle(item.date, item.mt)" class="skel skel--chip" style="margin-top:var(--space-1)"></div>
-                    <div class="cell-acts" x-show="hasSlot(item.date, item.mt) || isSparkle(item.date, item.mt)">
-                      <button class="ca ca--icon ca--accent" :class="{'ca--sparkling': isSparkle(item.date, item.mt)}" @click="sparkle(item.date, item.mt)" :title="t('planner.sparkleTitle')" :aria-label="t('planner.sparkleTitle')"><span class="sparkle-glyph">✦</span></button>
-                      <button class="ca ca--icon" @click="openModal(item.date, item.mt)" :title="t('planner.addRecipe')" :aria-label="t('planner.addRecipe')">
-                        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                      </button>
+                  <template x-if="configured">
+                    <div
+                      class="notice"
+                      style="
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: var(--space-3);
+                      "
+                    >
+                      <span>
+                        <span x-show="mealieReachable">
+                          <span x-text="t('settings.connected')"></span>
+                          <span
+                            x-show="mealieVersion"
+                            class="mealie-version"
+                            x-text="'(' + mealieVersion + ')'"
+                          ></span>
+                        </span>
+                        <span
+                          x-show="!mealieReachable"
+                          x-text="t('settings.unreachable')"
+                        ></span>
+                      </span>
+                      <button
+                        @click="toggleEditConnection()"
+                        class="btn btn-ghost"
+                        :aria-expanded="editingConnection"
+                        x-text="editingConnection ? t('settings.btnCancel') : t('settings.btnEdit')"
+                      ></button>
                     </div>
-                    <template x-if="!hasSlot(item.date, item.mt) && !isSparkle(item.date, item.mt)">
-                      <button class="cell-empty-btn" @click="openModal(item.date, item.mt)" :title="t('planner.addRecipe')">
-                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                      </button>
-                    </template>
-                  </div>
-                </template>
-              </div>
-            </template>
-          </div>
-        </template>
-      </div>
-    </div>
-
-    <div class="mobile-view" :class="navbarCollapsed && 'mobile-view--navbar-collapsed'" x-show="enabledMealTypes.length > 0">
-      <div x-show="mobileDays.length === 0" class="mobile-init-skel">
-        <template x-for="i in [1,2,3,4]" :key="i">
-          <div class="mobile-skel-day">
-            <div class="mobile-skel-hdr">
-              <div class="skel mobile-skel-bar" style="width:90px;height:16px;border-radius:6px"></div>
-              <div class="skel mobile-skel-bar" style="width:56px;height:12px;border-radius:6px"></div>
-            </div>
-            <div class="mobile-skel-body">
-              <template x-for="j in enabledMealTypes" :key="j">
-                <div class="skel" style="height:52px;border-radius:10px"></div>
-              </template>
-            </div>
-          </div>
-        </template>
-      </div>
-      <template x-for="day in mobileDays" :key="day.date">
-        <div class="mobile-week-day" :class="day.isToday && 'mobile-week-day--today'">
-          <div class="mobile-week-day__hdr">
-            <span class="mobile-week-day__label" :class="day.isToday && 'mobile-week-day__label--today'" x-text="day.label"></span>
-            <span class="mobile-week-day__date" x-text="formatDate(day.date)"></span>
-          </div>
-          <template x-for="mt in enabledMealTypes" :key="mt">
-            <div class="mobile-slot"
-                 :data-date="day.date" :data-mt="mt"
-                 @dragover.prevent="onDragOver($event)"
-                 @dragleave="onDragLeave($event)"
-                 @drop="onDrop($event.currentTarget.dataset.date, $event.currentTarget.dataset.mt)"
-                 @click="setActiveCell($el.dataset.date, $el.dataset.mt)">
-              <p class="mobile-slot__type" :class="'mobile-slot__type--' + mt" x-text="t('meal.'+mt)"></p>
-              <div x-show="planLoading" class="skel" style="height:52px;border-radius:8px;margin-bottom:var(--space-3)"></div>
-              <template x-if="!planLoading">
-                <div>
-                  <template x-for="(entry, idx) in getSlot(day.date, mt)" :key="entry.id || idx">
-                    <div class="mobile-recipe-row" :class="entry.orphaned && 'mobile-recipe-row--orphaned'"
-                         :draggable="!entry.orphaned"
-                         @dragstart="!entry.orphaned && onDragStart(day.date, mt, entry, $event)"
-                         @dragend="!entry.orphaned && onDragEnd()"
-                         @mouseenter="!entry.orphaned && showTooltip(entry, $event)"
-                         @mouseleave="!entry.orphaned && hideTooltip()"
-                         @dblclick="!entry.orphaned && openModalReplace(day.date, mt, entry)">
-                      <img x-show="!entry.orphaned" class="mobile-thumb"
-                        :src="entry.image_url"
-                        alt=""
-                        @click.stop="openCook(entry)"
-                        @error="_imgError($event, entry.recipe_name)">
-                      <div class="mobile-recipe-info">
-                        <p class="mobile-recipe-name" :class="!entry.orphaned && 'mobile-recipe-name--cook'" @click.stop="!entry.orphaned && openCook(entry)" x-text="entry.orphaned ? t('planner.recipeDeleted') : entry.recipe_name"></p>
-                        <div x-show="!entry.orphaned" class="mobile-recipe-acts">
-                          <a class="mobile-recipe-link" :href="getMealieLink(entry.recipe_slug)" target="_blank" x-text="t('planner.openInMealieMobile')"></a>
-                          <button class="ca" @click.stop="openActionMenu(entry, $event, day.date, mt)" :aria-label="t('actions.title') + ': ' + entry.recipe_name" aria-haspopup="menu" :aria-expanded="actionMenuOpen && actionMenuCtx?.entry?.id === entry.id">···</button>
-                        </div>
+                  </template>
+                  <template x-if="!configured || editingConnection">
+                    <div class="form-stack">
+                      <div class="form-field">
+                        <label
+                          class="form-label"
+                          for="mealie-url"
+                          x-text="t('settings.urlLabel')"
+                        ></label>
+                        <input
+                          id="mealie-url"
+                          type="url"
+                          x-model="settingsForm.mealie_url"
+                          placeholder="https://mealie.yourdomain.com"
+                          class="form-input"
+                        />
                       </div>
-                      <button x-show="!entry.orphaned" class="mobile-open-btn" :aria-label="t('planner.cook')" @click.stop="openCook(entry)">
-                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                      </button>
-                      <button class="mobile-rm-btn" :aria-label="t('planner.remove')" @click="removeRecipe(day.date, mt, entry.id)">
-                        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                      <div class="form-field">
+                        <label
+                          class="form-label"
+                          for="mealie-token"
+                          x-text="t('settings.tokenLabel')"
+                        ></label>
+                        <input
+                          id="mealie-token"
+                          type="password"
+                          x-model="settingsForm.api_token"
+                          :placeholder="configured ? t('settings.tokenPlaceholderUpdate') : t('settings.tokenPlaceholderNew')"
+                          class="form-input"
+                        />
+                      </div>
+                      <p
+                        x-show="settingsError"
+                        class="error-msg"
+                        x-text="settingsError"
+                      ></p>
+                      <button
+                        @click="saveSettings()"
+                        :disabled="settingsSaving"
+                        class="btn btn-primary btn-full"
+                      >
+                        <span
+                          x-show="!settingsSaving"
+                          x-text="configured ? t('settings.btnUpdate') : t('settings.btnSave')"
+                        ></span>
+                        <span
+                          x-show="settingsSaving"
+                          x-text="t('settings.btnValidating')"
+                        ></span>
                       </button>
                     </div>
                   </template>
-                  <div x-show="isSparkle(day.date, mt)" class="skel" style="height:44px;border-radius:8px;margin-bottom:var(--space-2)"></div>
-                  <p x-show="!hasSlot(day.date, mt) && !isSparkle(day.date, mt)" class="mobile-slot-empty" x-text="t('planner.nothingPlanned')"></p>
-                  <div class="mobile-acts">
-                    <button class="ca ca--accent" :class="{'ca--sparkling': isSparkle(day.date, mt)}" @click="sparkle(day.date, mt)"><span class="sparkle-glyph">✦</span> <span x-text="t('planner.sparkle')"></span></button>
-                    <span class="ca-sep">·</span>
-                    <button class="ca" @click="openModal(day.date, mt)" x-text="t('planner.addShort')"></button>
+                </div>
+              </template>
+            </div>
+
+            <div class="settings-day-range">
+              <p class="section-label" x-text="t('settings.dayRangeLabel')"></p>
+              <div class="form-stack">
+                <div class="form-field">
+                  <label
+                    class="form-label"
+                    for="past-days"
+                    x-text="t('settings.pastDays', {n: pastDays})"
+                  ></label>
+                  <input
+                    id="past-days"
+                    type="range"
+                    min="0"
+                    max="14"
+                    step="1"
+                    x-model.number="pastDays"
+                    @change="rebuildAndReload()"
+                    style="width: 100%; accent-color: var(--accent)"
+                  />
+                </div>
+                <div class="form-field">
+                  <label
+                    class="form-label"
+                    for="future-days"
+                    x-text="t('settings.futureDays', {n: futureDays})"
+                  ></label>
+                  <input
+                    id="future-days"
+                    type="range"
+                    min="0"
+                    max="14"
+                    step="1"
+                    x-model.number="futureDays"
+                    @change="rebuildAndReload()"
+                    style="width: 100%; accent-color: var(--accent)"
+                  />
+                </div>
+                <p
+                  class="tip-keyboard-only"
+                  style="font-size: var(--text-xs); color: var(--text-subtle)"
+                  x-text="t('settings.tipKeyboard')"
+                ></p>
+              </div>
+            </div>
+
+            <div>
+              <p
+                class="section-label"
+                x-text="t('settings.mealSlotsLabel')"
+              ></p>
+              <div class="pill-scroller">
+                <!-- Mouse-only aids: keyboard Tab and touch swipe already reach every toggle. -->
+                <button
+                  type="button"
+                  class="pill-scroll pill-scroll--prev"
+                  tabindex="-1"
+                  aria-hidden="true"
+                  x-show="pillMore.start"
+                  @click="_pillScroll(-1)"
+                >
+                  ‹
+                </button>
+                <div
+                  class="pill-row"
+                  x-ref="pillRow"
+                  x-init="new ResizeObserver(() => _pillEdges()).observe($el)"
+                  @scroll.passive="_pillEdges()"
+                  @pointerdown="_pillDragStart($event)"
+                >
+                  <template
+                    x-for="type in ['breakfast','lunch','dinner','side','dessert']"
+                    :key="type"
+                  >
+                    <button
+                      @click="toggleMealType(type)"
+                      class="btn btn-ghost"
+                      :class="enabledMealTypes.includes(type) && 'btn-ghost--on'"
+                      :aria-pressed="enabledMealTypes.includes(type)"
+                      x-text="t('meal.'+type)"
+                    ></button>
+                  </template>
+                </div>
+                <button
+                  type="button"
+                  class="pill-scroll pill-scroll--next"
+                  tabindex="-1"
+                  aria-hidden="true"
+                  x-show="pillMore.end"
+                  @click="_pillScroll(1)"
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="section-label" x-text="t('settings.cacheLabel')"></p>
+              <div
+                style="display: flex; align-items: center; gap: var(--space-3)"
+              >
+                <button
+                  @click="refreshCache()"
+                  :disabled="cacheRefreshing"
+                  class="btn btn-ghost"
+                >
+                  <span
+                    x-show="!cacheRefreshing"
+                    x-text="t('settings.cacheRefresh')"
+                  ></span>
+                  <span
+                    x-show="cacheRefreshing"
+                    x-text="t('settings.cacheRefreshing')"
+                  ></span>
+                </button>
+                <span
+                  x-show="cacheCount !== null"
+                  style="font-size: var(--text-sm); color: var(--text-muted)"
+                  x-text="t('settings.recipesCount', {n: cacheCount})"
+                ></span>
+              </div>
+            </div>
+
+            <div>
+              <p class="section-label" x-text="t('settings.optionsLabel')"></p>
+              <div class="opt-row">
+                <span
+                  class="opt-label"
+                  x-text="t('settings.showQuickAdd')"
+                ></span>
+                <button
+                  role="switch"
+                  :aria-checked="showQuickAdd"
+                  class="opt-toggle"
+                  :class="showQuickAdd && 'opt-toggle--on'"
+                  @click="showQuickAdd = !showQuickAdd; _saveSettings({show_quick_add: showQuickAdd})"
+                  :title="t('settings.showQuickAdd')"
+                ></button>
+              </div>
+            </div>
+
+            <div>
+              <p class="section-label" x-text="t('settings.accentLabel')"></p>
+              <div class="accent-swatches">
+                <button
+                  class="accent-swatch"
+                  :class="accentTheme === 'amber' && 'accent-swatch--on'"
+                  style="--sw: oklch(63% 0.14 58)"
+                  @click="setAccentTheme('amber')"
+                  title="Amber"
+                >
+                  <svg
+                    x-show="accentTheme === 'amber'"
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+                <button
+                  class="accent-swatch"
+                  :class="accentTheme === 'lavender' && 'accent-swatch--on'"
+                  style="--sw: oklch(60% 0.11 275)"
+                  @click="setAccentTheme('lavender')"
+                  title="Lavender"
+                >
+                  <svg
+                    x-show="accentTheme === 'lavender'"
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+                <button
+                  class="accent-swatch"
+                  :class="accentTheme === 'sage' && 'accent-swatch--on'"
+                  style="--sw: oklch(59% 0.12 145)"
+                  @click="setAccentTheme('sage')"
+                  title="Sage"
+                >
+                  <svg
+                    x-show="accentTheme === 'sage'"
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+                <button
+                  class="accent-swatch"
+                  :class="accentTheme === 'terracotta' && 'accent-swatch--on'"
+                  style="--sw: oklch(62% 0.13 34)"
+                  @click="setAccentTheme('terracotta')"
+                  title="Terracotta"
+                >
+                  <svg
+                    x-show="accentTheme === 'terracotta'"
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+                <button
+                  class="accent-swatch"
+                  :class="accentTheme === 'slate' && 'accent-swatch--on'"
+                  style="--sw: oklch(60% 0.09 228)"
+                  @click="setAccentTheme('slate')"
+                  title="Slate"
+                >
+                  <svg
+                    x-show="accentTheme === 'slate'"
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="section-label" x-text="t('settings.languageLabel')"></p>
+              <div
+                class="form-field"
+                style="position: relative"
+                x-ref="langFieldWrap"
+              >
+                <button
+                  class="form-input lang-trigger"
+                  @click="langMenuOpen = !langMenuOpen; if (langMenuOpen) { langSearch = ''; $nextTick(() => { $refs.langSearchInput?.focus(); _scrollLangMenuIntoView(); }); }"
+                  :aria-expanded="langMenuOpen"
+                  aria-haspopup="listbox"
+                >
+                  <span x-text="LOCALE_NAMES[locale]"></span>
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    :style="langMenuOpen && 'transform:rotate(180deg)'"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+                <div
+                  x-show="langMenuOpen"
+                  @click.outside="langMenuOpen = false"
+                  class="lang-menu"
+                  x-ref="langMenu"
+                  x-transition:enter="transition ease-out duration-100"
+                  x-transition:enter-start="opacity-0 scale-95"
+                  x-transition:enter-end="opacity-100 scale-100"
+                  x-transition:leave="transition ease-in duration-75"
+                  x-transition:leave-start="opacity-100 scale-100"
+                  x-transition:leave-end="opacity-0 scale-95"
+                >
+                  <input
+                    type="text"
+                    x-model="langSearch"
+                    x-ref="langSearchInput"
+                    class="lang-search"
+                    :placeholder="t('settings.languageSearch')"
+                    @click.stop
+                  />
+                  <div class="lang-opts" role="listbox">
+                    <template
+                      x-for="code in SUPPORTED_LOCALES.filter(c => !langSearch || LOCALE_NAMES[c].toLowerCase().includes(langSearch.toLowerCase()))"
+                      :key="code"
+                    >
+                      <button
+                        class="theme-opt"
+                        :class="code === locale && 'theme-opt--on'"
+                        role="option"
+                        :aria-selected="code === locale"
+                        @click="setLocale(code); langMenuOpen = false"
+                        x-text="LOCALE_NAMES[code]"
+                      ></button>
+                    </template>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p class="section-label" x-text="t('settings.sourceLabel')"></p>
+              <div
+                class="form-field"
+                style="
+                  flex-direction: row;
+                  align-items: center;
+                  gap: 16px;
+                  flex-wrap: wrap;
+                "
+              >
+                <a
+                  href="https://github.com/hawkinslabdev/mealie-planner"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="form-label"
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    text-decoration: none;
+                  "
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M15 3h6v6" />
+                    <path d="M10 14 21 3" />
+                    <path
+                      d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                    />
+                  </svg>
+                  <span x-text="t('settings.github')"></span>
+                </a>
+                <a
+                  href="https://github.com/hawkinslabdev/mealie-planner/issues/new"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="form-label"
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    text-decoration: none;
+                  "
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  <span
+                    x-text="appVersion ? t('settings.reportIssue') + ' (v' + appVersion + ')' : t('settings.reportIssue')"
+                  ></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        x-show="initialized && !configured && !settingsOpen"
+        class="empty-state"
+      >
+        <svg
+          class="empty-state__art"
+          width="130"
+          height="82"
+          viewBox="0 0 130 82"
+          fill="none"
+          aria-hidden="true"
+        >
+          <!-- Breakfast row: amber -->
+          <rect
+            x="0"
+            y="0"
+            width="38"
+            height="28"
+            rx="7"
+            fill="var(--chip-bf)"
+            opacity="0.15"
+          />
+          <rect
+            x="0"
+            y="0"
+            width="38"
+            height="28"
+            rx="7"
+            stroke="var(--chip-bf)"
+            stroke-width="1.2"
+            opacity="0.5"
+          />
+          <rect
+            x="8"
+            y="7"
+            width="18"
+            height="4"
+            rx="2"
+            fill="var(--chip-bf)"
+            opacity="0.65"
+          />
+          <rect
+            x="8"
+            y="15"
+            width="12"
+            height="3"
+            rx="1.5"
+            fill="var(--chip-bf)"
+            opacity="0.4"
+          />
+          <!-- Lunch row: green -->
+          <rect
+            x="46"
+            y="0"
+            width="38"
+            height="28"
+            rx="7"
+            fill="var(--chip-lu)"
+            opacity="0.15"
+          />
+          <rect
+            x="46"
+            y="0"
+            width="38"
+            height="28"
+            rx="7"
+            stroke="var(--chip-lu)"
+            stroke-width="1.2"
+            opacity="0.5"
+          />
+          <rect
+            x="54"
+            y="7"
+            width="20"
+            height="4"
+            rx="2"
+            fill="var(--chip-lu)"
+            opacity="0.65"
+          />
+          <rect
+            x="54"
+            y="15"
+            width="14"
+            height="3"
+            rx="1.5"
+            fill="var(--chip-lu)"
+            opacity="0.4"
+          />
+          <!-- Empty slot -->
+          <rect
+            x="92"
+            y="0"
+            width="38"
+            height="28"
+            rx="7"
+            stroke="var(--border-strong)"
+            stroke-width="1.2"
+            stroke-dasharray="3.5 2.5"
+          />
+          <line
+            x1="111"
+            y1="8"
+            x2="111"
+            y2="20"
+            stroke="var(--text-subtle)"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            opacity="0.6"
+          />
+          <line
+            x1="105"
+            y1="14"
+            x2="117"
+            y2="14"
+            stroke="var(--text-subtle)"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            opacity="0.6"
+          />
+          <!-- Dinner row: tomato -->
+          <rect
+            x="0"
+            y="36"
+            width="38"
+            height="28"
+            rx="7"
+            fill="var(--chip-di)"
+            opacity="0.15"
+          />
+          <rect
+            x="0"
+            y="36"
+            width="38"
+            height="28"
+            rx="7"
+            stroke="var(--chip-di)"
+            stroke-width="1.2"
+            opacity="0.5"
+          />
+          <rect
+            x="8"
+            y="43"
+            width="22"
+            height="4"
+            rx="2"
+            fill="var(--chip-di)"
+            opacity="0.65"
+          />
+          <rect
+            x="8"
+            y="51"
+            width="14"
+            height="3"
+            rx="1.5"
+            fill="var(--chip-di)"
+            opacity="0.4"
+          />
+          <!-- Empty slot -->
+          <rect
+            x="46"
+            y="36"
+            width="38"
+            height="28"
+            rx="7"
+            stroke="var(--border-strong)"
+            stroke-width="1.2"
+            stroke-dasharray="3.5 2.5"
+          />
+          <line
+            x1="65"
+            y1="44"
+            x2="65"
+            y2="56"
+            stroke="var(--text-subtle)"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            opacity="0.6"
+          />
+          <line
+            x1="59"
+            y1="50"
+            x2="71"
+            y2="50"
+            stroke="var(--text-subtle)"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            opacity="0.6"
+          />
+          <!-- Side row: teal -->
+          <rect
+            x="92"
+            y="36"
+            width="38"
+            height="28"
+            rx="7"
+            fill="var(--chip-si)"
+            opacity="0.15"
+          />
+          <rect
+            x="92"
+            y="36"
+            width="38"
+            height="28"
+            rx="7"
+            stroke="var(--chip-si)"
+            stroke-width="1.2"
+            opacity="0.5"
+          />
+          <rect
+            x="100"
+            y="43"
+            width="16"
+            height="4"
+            rx="2"
+            fill="var(--chip-si)"
+            opacity="0.65"
+          />
+          <rect
+            x="100"
+            y="51"
+            width="10"
+            height="3"
+            rx="1.5"
+            fill="var(--chip-si)"
+            opacity="0.4"
+          />
+        </svg>
+        <p class="empty-state__title" x-text="t('empty.title')"></p>
+        <p class="empty-state__desc" x-text="t('empty.desc')"></p>
+        <button
+          @click="settingsOpen = true"
+          class="btn btn-primary"
+          x-text="t('empty.btn')"
+        ></button>
+      </div>
+
+      <!-- planner -->
+      <main x-show="configured">
+        <div x-show="planError" class="banner banner--error">
+          <span class="banner__msg" x-text="planError"></span>
+          <button
+            class="banner__retry"
+            @click="loadMealPlan()"
+            x-text="t('planner.retry')"
+          ></button>
+        </div>
+
+        <div class="week-bar">
+          <button
+            class="week-nav-btn"
+            @click="shiftPeriod(-1)"
+            :aria-label="t('planner.prevPeriod')"
+          >
+            <svg
+              width="12"
+              height="12"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+          </button>
+          <button
+            class="week-nav-btn"
+            @click="shiftPeriod(1)"
+            :aria-label="t('planner.nextPeriod')"
+          >
+            <svg
+              width="12"
+              height="12"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+          <span class="week-range" x-text="weekRangeLabel"></span>
+          <span
+            x-show="planRefreshing"
+            class="plan-refreshing"
+            :aria-label="t('planner.updatingPlan')"
+          >
+            <svg
+              class="plan-refreshing__spin"
+              width="11"
+              height="11"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+          </span>
+          <button
+            x-show="dayOffset !== 0"
+            @click="goToToday()"
+            class="week-nav-btn"
+            x-text="t('planner.goToToday')"
+          ></button>
+        </div>
+        <div
+          x-show="enabledMealTypes.length === 0"
+          class="no-slots"
+          x-text="t('planner.noSlotsEnabled')"
+        ></div>
+
+        <div class="planner-wrap" x-show="enabledMealTypes.length > 0">
+          <div
+            class="planner-grid"
+            :style="`grid-template-columns: 68px repeat(${days.length}, minmax(100px, 1fr))`"
+          >
+            <template x-for="(item, idx) in gridItems" :key="idx">
+              <div :class="cellClass(item)">
+                <template x-if="item.t === 'dh'">
+                  <div>
+                    <p class="g-day-hdr__wd" x-text="item.wd"></p>
+                    <p class="g-day-hdr__num" x-text="item.dn"></p>
+                  </div>
+                </template>
+                <template x-if="item.t === 'ml'">
+                  <span x-text="t('meal.'+item.mt)"></span>
+                </template>
+                <template x-if="item.t === 'cell'">
+                  <div
+                    style="position: relative; height: 100%"
+                    @dragover.prevent="onDragOver($event)"
+                    @dragleave="onDragLeave($event)"
+                    @drop="onDrop(item.date, item.mt)"
+                    @click="setActiveCell(item.date, item.mt)"
+                  >
+                    <div x-show="planLoading" class="skel skel--full"></div>
+                    <template x-if="!planLoading">
+                      <div class="g-cell__body">
+                        <template
+                          x-for="(entry, idx) in getSlot(item.date, item.mt)"
+                          :key="entry.id || idx"
+                        >
+                          <div class="chip-wrap">
+                            <div
+                              class="chip"
+                              :class="['chip--' + item.mt, entry.orphaned && 'chip--orphaned']"
+                              :draggable="!entry.orphaned"
+                              @click="!entry.orphaned && openCook(entry)"
+                              @dragstart="!entry.orphaned && onDragStart(item.date, item.mt, entry, $event)"
+                              @dragend="!entry.orphaned && onDragEnd()"
+                              @mouseenter="!entry.orphaned && showTooltip(entry, $event)"
+                              @mouseleave="!entry.orphaned && hideTooltip()"
+                            >
+                              <img
+                                x-show="!entry.orphaned"
+                                class="chip__thumb"
+                                :src="entry.image_url"
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                @error="_imgError($event, entry.recipe_name)"
+                              />
+                              <button
+                                type="button"
+                                class="chip__open"
+                                :disabled="!!entry.orphaned"
+                                :aria-label="!entry.orphaned && (t('planner.cook') + ': ' + entry.recipe_name)"
+                              >
+                                <span
+                                  class="chip__name"
+                                  x-text="entry.orphaned ? t('planner.recipeDeleted') : entry.recipe_name"
+                                ></span>
+                              </button>
+                              <button
+                                x-show="entry.orphaned"
+                                class="chip__btn"
+                                @click.stop="removeRecipe(item.date, item.mt, entry.id)"
+                                :aria-label="t('planner.remove')"
+                                :title="t('planner.remove')"
+                              >
+                                <svg
+                                  width="11"
+                                  height="11"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  stroke-width="2.5"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M6 18L18 6M6 6l12 12"
+                                  />
+                                </svg>
+                              </button>
+                              <button
+                                x-show="!entry.orphaned"
+                                class="chip__btn"
+                                @click.stop="openActionMenu(entry, $event, item.date, item.mt)"
+                                :aria-label="t('actions.title') + ': ' + entry.recipe_name"
+                                :title="t('actions.title')"
+                                aria-haspopup="menu"
+                                :aria-expanded="actionMenuOpen && actionMenuCtx?.entry?.id === entry.id"
+                              >
+                                <svg
+                                  width="18"
+                                  height="18"
+                                  viewBox="0 0 24 24"
+                                  fill="currentColor"
+                                >
+                                  <circle cx="5" cy="12" r="2" />
+                                  <circle cx="12" cy="12" r="2" />
+                                  <circle cx="19" cy="12" r="2" />
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
+                        </template>
+                        <div
+                          x-show="isSparkle(item.date, item.mt)"
+                          class="skel skel--chip"
+                          style="margin-top: var(--space-1)"
+                        ></div>
+                        <div
+                          class="cell-acts"
+                          x-show="hasSlot(item.date, item.mt) || isSparkle(item.date, item.mt)"
+                        >
+                          <button
+                            class="ca ca--icon ca--accent"
+                            :class="{'ca--sparkling': isSparkle(item.date, item.mt)}"
+                            @click="sparkle(item.date, item.mt)"
+                            :title="t('planner.sparkleTitle')"
+                            :aria-label="t('planner.sparkleTitle')"
+                          >
+                            <span class="sparkle-glyph">✦</span>
+                          </button>
+                          <button
+                            class="ca ca--icon"
+                            @click="openModal(item.date, item.mt)"
+                            :title="t('planner.addRecipe')"
+                            :aria-label="t('planner.addRecipe')"
+                          >
+                            <svg
+                              width="13"
+                              height="13"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="2.5"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M12 4v16m8-8H4"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                        <template
+                          x-if="!hasSlot(item.date, item.mt) && !isSparkle(item.date, item.mt)"
+                        >
+                          <button
+                            class="cell-empty-btn"
+                            @click="openModal(item.date, item.mt)"
+                            :title="t('planner.addRecipe')"
+                          >
+                            <svg
+                              width="16"
+                              height="16"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="2"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M12 4v16m8-8H4"
+                              />
+                            </svg>
+                          </button>
+                        </template>
+                      </div>
+                    </template>
+                  </div>
+                </template>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div
+          class="mobile-view"
+          :class="navbarCollapsed && 'mobile-view--navbar-collapsed'"
+          x-show="enabledMealTypes.length > 0"
+        >
+          <div x-show="mobileDays.length === 0" class="mobile-init-skel">
+            <template x-for="i in [1,2,3,4]" :key="i">
+              <div class="mobile-skel-day">
+                <div class="mobile-skel-hdr">
+                  <div
+                    class="skel mobile-skel-bar"
+                    style="width: 90px; height: 16px; border-radius: 6px"
+                  ></div>
+                  <div
+                    class="skel mobile-skel-bar"
+                    style="width: 56px; height: 12px; border-radius: 6px"
+                  ></div>
+                </div>
+                <div class="mobile-skel-body">
+                  <template x-for="j in enabledMealTypes" :key="j">
+                    <div
+                      class="skel"
+                      style="height: 52px; border-radius: 10px"
+                    ></div>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+          <template x-for="day in mobileDays" :key="day.date">
+            <div
+              class="mobile-week-day"
+              :class="day.isToday && 'mobile-week-day--today'"
+            >
+              <div class="mobile-week-day__hdr">
+                <span
+                  class="mobile-week-day__label"
+                  :class="day.isToday && 'mobile-week-day__label--today'"
+                  x-text="day.label"
+                ></span>
+                <span
+                  class="mobile-week-day__date"
+                  x-text="formatDate(day.date)"
+                ></span>
+              </div>
+              <template x-for="mt in enabledMealTypes" :key="mt">
+                <div
+                  class="mobile-slot"
+                  :data-date="day.date"
+                  :data-mt="mt"
+                  @dragover.prevent="onDragOver($event)"
+                  @dragleave="onDragLeave($event)"
+                  @drop="onDrop($event.currentTarget.dataset.date, $event.currentTarget.dataset.mt)"
+                  @click="setActiveCell($el.dataset.date, $el.dataset.mt)"
+                >
+                  <p
+                    class="mobile-slot__type"
+                    :class="'mobile-slot__type--' + mt"
+                    x-text="t('meal.'+mt)"
+                  ></p>
+                  <div
+                    x-show="planLoading"
+                    class="skel"
+                    style="
+                      height: 52px;
+                      border-radius: 8px;
+                      margin-bottom: var(--space-3);
+                    "
+                  ></div>
+                  <template x-if="!planLoading">
+                    <div>
+                      <template
+                        x-for="(entry, idx) in getSlot(day.date, mt)"
+                        :key="entry.id || idx"
+                      >
+                        <div
+                          class="mobile-recipe-row"
+                          :class="entry.orphaned && 'mobile-recipe-row--orphaned'"
+                          :draggable="!entry.orphaned"
+                          @dragstart="!entry.orphaned && onDragStart(day.date, mt, entry, $event)"
+                          @dragend="!entry.orphaned && onDragEnd()"
+                          @mouseenter="!entry.orphaned && showTooltip(entry, $event)"
+                          @mouseleave="!entry.orphaned && hideTooltip()"
+                          @dblclick="!entry.orphaned && openModalReplace(day.date, mt, entry)"
+                        >
+                          <img
+                            x-show="!entry.orphaned"
+                            class="mobile-thumb"
+                            :src="entry.image_url"
+                            alt=""
+                            @click.stop="openCook(entry)"
+                            @error="_imgError($event, entry.recipe_name)"
+                          />
+                          <div class="mobile-recipe-info">
+                            <p
+                              class="mobile-recipe-name"
+                              :class="!entry.orphaned && 'mobile-recipe-name--cook'"
+                              @click.stop="!entry.orphaned && openCook(entry)"
+                              x-text="entry.orphaned ? t('planner.recipeDeleted') : entry.recipe_name"
+                            ></p>
+                            <div
+                              x-show="!entry.orphaned"
+                              class="mobile-recipe-acts"
+                            >
+                              <a
+                                class="mobile-recipe-link"
+                                :href="getMealieLink(entry.recipe_slug)"
+                                target="_blank"
+                                x-text="t('planner.openInMealieMobile')"
+                              ></a>
+                              <button
+                                class="ca"
+                                @click.stop="openActionMenu(entry, $event, day.date, mt)"
+                                :aria-label="t('actions.title') + ': ' + entry.recipe_name"
+                                aria-haspopup="menu"
+                                :aria-expanded="actionMenuOpen && actionMenuCtx?.entry?.id === entry.id"
+                              >
+                                ···
+                              </button>
+                            </div>
+                          </div>
+                          <button
+                            x-show="!entry.orphaned"
+                            class="mobile-open-btn"
+                            :aria-label="t('planner.cook')"
+                            @click.stop="openCook(entry)"
+                          >
+                            <svg
+                              width="16"
+                              height="16"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            >
+                              <polyline points="9 18 15 12 9 6" />
+                            </svg>
+                          </button>
+                          <button
+                            class="mobile-rm-btn"
+                            :aria-label="t('planner.remove')"
+                            @click="removeRecipe(day.date, mt, entry.id)"
+                          >
+                            <svg
+                              width="15"
+                              height="15"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="2"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M6 18L18 6M6 6l12 12"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      </template>
+                      <div
+                        x-show="isSparkle(day.date, mt)"
+                        class="skel"
+                        style="
+                          height: 44px;
+                          border-radius: 8px;
+                          margin-bottom: var(--space-2);
+                        "
+                      ></div>
+                      <p
+                        x-show="!hasSlot(day.date, mt) && !isSparkle(day.date, mt)"
+                        class="mobile-slot-empty"
+                        x-text="t('planner.nothingPlanned')"
+                      ></p>
+                      <div class="mobile-acts">
+                        <button
+                          class="ca ca--accent"
+                          :class="{'ca--sparkling': isSparkle(day.date, mt)}"
+                          @click="sparkle(day.date, mt)"
+                        >
+                          <span class="sparkle-glyph">✦</span>
+                          <span x-text="t('planner.sparkle')"></span>
+                        </button>
+                        <span class="ca-sep">·</span>
+                        <button
+                          class="ca"
+                          @click="openModal(day.date, mt)"
+                          x-text="t('planner.addShort')"
+                        ></button>
+                      </div>
+                    </div>
+                  </template>
                 </div>
               </template>
             </div>
           </template>
-        </div>
-      </template>
 
-      <div x-show="mobileLoadingMore" class="mobile-load-more" aria-hidden="true">
-        <template x-for="i in [1,2,3]" :key="i">
-          <div class="mobile-skel-day">
-            <div class="mobile-skel-hdr">
-              <div class="skel mobile-skel-bar" style="width:72px;height:14px"></div>
-              <div class="skel mobile-skel-bar" style="width:48px;height:11px"></div>
-            </div>
-            <div class="mobile-skel-body">
-              <div class="skel" style="height:50px;border-radius:10px"></div>
-              <div class="skel" style="height:50px;border-radius:10px"></div>
-            </div>
+          <div
+            x-show="mobileLoadingMore"
+            class="mobile-load-more"
+            aria-hidden="true"
+          >
+            <template x-for="i in [1,2,3]" :key="i">
+              <div class="mobile-skel-day">
+                <div class="mobile-skel-hdr">
+                  <div
+                    class="skel mobile-skel-bar"
+                    style="width: 72px; height: 14px"
+                  ></div>
+                  <div
+                    class="skel mobile-skel-bar"
+                    style="width: 48px; height: 11px"
+                  ></div>
+                </div>
+                <div class="mobile-skel-body">
+                  <div
+                    class="skel"
+                    style="height: 50px; border-radius: 10px"
+                  ></div>
+                  <div
+                    class="skel"
+                    style="height: 50px; border-radius: 10px"
+                  ></div>
+                </div>
+              </div>
+            </template>
           </div>
-        </template>
-      </div>
 
-      <div id="mobile-scroll-sentinel"></div>
+          <div id="mobile-scroll-sentinel"></div>
 
-      <div x-show="!mobileHasMore" class="mobile-range-end">
-        <span class="mobile-range-end__line"></span>
-        <span class="mobile-range-end__label" x-text="t('planner.endOfRange')"></span>
-        <span class="mobile-range-end__line"></span>
-      </div>
-    </div>
-  <!-- recipe action menu -->
-  <div x-show="actionMenuOpen" class="action-menu" x-ref="actionMenu"
-       role="menu" :aria-label="actionMenuRecipe?.name"
-       @keydown="onActionMenuKeydown($event)"
-       @click.outside="actionMenuOpen = false"
-       :style="`left:${actionMenuX}px;top:${actionMenuY}px`"
-       x-transition:enter="transition ease-out duration-100"
-       x-transition:enter-start="opacity-0 scale-95"
-       x-transition:enter-end="opacity-100 scale-100"
-       x-transition:leave="transition ease-in duration-75"
-       x-transition:leave-start="opacity-100 scale-100"
-       x-transition:leave-end="opacity-0 scale-95">
-    <p class="action-menu__title" aria-hidden="true" x-show="actionMenuCtx || recipeActions.length > 0" x-text="t('actions.title')"></p>
-    <button class="action-menu__item action-menu__item--change" role="menuitem" tabindex="-1" x-show="actionMenuCtx" @click="actionMenuChange()">
-      <span x-text="t('planner.changeRecipe')"></span>
-    </button>
-    <a class="action-menu__item action-menu__item--desk" role="menuitem" tabindex="-1" x-show="actionMenuCtx" :href="getMealieLink(actionMenuRecipe?.slug)" target="_blank" @click="actionMenuOpen = false">
-      <span x-text="t('planner.openInMealie')"></span>
-      <span class="action-menu__badge">↗</span>
-    </a>
-    <template x-for="action in recipeActions" :key="action.id">
-      <button class="action-menu__item" role="menuitem" tabindex="-1"
-              @click="triggerRecipeAction(action.id, actionMenuRecipe.slug)"
-              :disabled="actionLoading === action.id">
-        <span x-text="action.name"></span>
-        <span class="action-menu__badge" x-show="action.action_type === 'link'">
-          <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-            <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-          </svg>
-        </span>
-        <span class="action-menu__badge" x-show="actionLoading === action.id" style="font-size:.65rem;letter-spacing:.08em">…</span>
-      </button>
-    </template>
-    <button class="action-menu__item action-menu__item--desk action-menu__item--danger" role="menuitem" tabindex="-1" x-show="actionMenuCtx" @click="actionMenuRemove()">
-      <span x-text="t('planner.remove')"></span>
-    </button>
-  </div>
-  </main>
-  <!-- recipe modal -->
-  <div x-show="modalOpen" class="modal-backdrop" @click.self="modalOpen = false"
-    x-transition:enter="transition ease-out duration-150"
-    x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-    x-transition:leave="transition ease-in duration-100"
-    x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="recipe-modal-title">
-
-      <div class="modal-header">
-        <div>
-          <p class="modal-title" id="recipe-modal-title" x-text="modalMode === 'replace' ? t('modal.titleReplace') : t('modal.titleAdd')"></p>
-          <p class="modal-subtitle" x-text="t('modal.subtitle', {meal: modalMt ? t('meal.' + modalMt) : '', date: formatDate(modalDate, {weekday: 'long', day: 'numeric', month: 'long'})})"></p>
+          <div x-show="!mobileHasMore" class="mobile-range-end">
+            <span class="mobile-range-end__line"></span>
+            <span
+              class="mobile-range-end__label"
+              x-text="t('planner.endOfRange')"
+            ></span>
+            <span class="mobile-range-end__line"></span>
+          </div>
         </div>
-        <button @click="modalOpen = false" class="icon-btn" :aria-label="t('modal.close')">
-          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div class="modal-search">
-        <svg class="si" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        <input type="search" x-model="modalSearch" @input="modalLimit = 24" :placeholder="t('modal.searchPlaceholder')" x-ref="searchInput" class="form-input">
-        <span x-show="recipesRefreshing && recipesLoadedAt !== null" class="plan-refreshing" :aria-label="t('modal.refreshingRecipes')" style="margin-left:4px;flex-shrink:0">
-          <svg class="plan-refreshing__spin" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-        </span>
-      </div>
-
-      <div class="modal-body" @scroll="onModalScroll($event)">
-        <div x-show="recipesLoadedAt === null" class="center-msg" x-text="t('modal.loadingRecipes')"></div>
-        <div x-show="recipesError" class="banner banner--error" style="margin-bottom:var(--space-4);border-bottom:none;border-radius:var(--radius-md)">
-          <span x-text="t('error.recipeCache')" style="flex:1"></span>
-          <button @click="loadRecipes()" class="banner__retry" x-text="t('planner.retry')"></button>
-        </div>
-
-        <!-- sparkle prompt: empty slot, add mode, no search active -->
-        <template x-if="recipesLoadedAt !== null && modalMode === 'add' && !hasSlot(modalDate, modalMt) && !modalSearch">
-          <button class="modal-sparkle" @click="modalSparkle()">
-            <span class="modal-sparkle__icon">✦</span>
-            <div class="modal-sparkle__body">
-              <p class="modal-sparkle__title" x-text="t('modal.feelingLucky')"></p>
-              <p class="modal-sparkle__sub" x-text="t('modal.feelingLuckySub')"></p>
-            </div>
+        <!-- recipe action menu -->
+        <div
+          x-show="actionMenuOpen"
+          class="action-menu"
+          x-ref="actionMenu"
+          role="menu"
+          :aria-label="actionMenuRecipe?.name"
+          @keydown="onActionMenuKeydown($event)"
+          @click.outside="actionMenuOpen = false"
+          :style="`left:${actionMenuX}px;top:${actionMenuY}px`"
+          x-transition:enter="transition ease-out duration-100"
+          x-transition:enter-start="opacity-0 scale-95"
+          x-transition:enter-end="opacity-100 scale-100"
+          x-transition:leave="transition ease-in duration-75"
+          x-transition:leave-start="opacity-100 scale-100"
+          x-transition:leave-end="opacity-0 scale-95"
+        >
+          <p
+            class="action-menu__title"
+            aria-hidden="true"
+            x-show="actionMenuCtx || recipeActions.length > 0"
+            x-text="t('actions.title')"
+          ></p>
+          <button
+            class="action-menu__item action-menu__item--change"
+            role="menuitem"
+            tabindex="-1"
+            x-show="actionMenuCtx"
+            @click="actionMenuChange()"
+          >
+            <span x-text="t('planner.changeRecipe')"></span>
           </button>
-        </template>
+          <a
+            class="action-menu__item action-menu__item--desk"
+            role="menuitem"
+            tabindex="-1"
+            x-show="actionMenuCtx"
+            :href="getMealieLink(actionMenuRecipe?.slug)"
+            target="_blank"
+            @click="actionMenuOpen = false"
+          >
+            <span x-text="t('planner.openInMealie')"></span>
+            <span class="action-menu__badge">↗</span>
+          </a>
+          <template x-for="action in recipeActions" :key="action.id">
+            <button
+              class="action-menu__item"
+              role="menuitem"
+              tabindex="-1"
+              @click="triggerRecipeAction(action.id, actionMenuRecipe.slug)"
+              :disabled="actionLoading === action.id"
+            >
+              <span x-text="action.name"></span>
+              <span
+                class="action-menu__badge"
+                x-show="action.action_type === 'link'"
+              >
+                <svg
+                  width="10"
+                  height="10"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+              </span>
+              <span
+                class="action-menu__badge"
+                x-show="actionLoading === action.id"
+                style="font-size: 0.65rem; letter-spacing: 0.08em"
+                >…</span
+              >
+            </button>
+          </template>
+          <button
+            class="action-menu__item action-menu__item--desk action-menu__item--danger"
+            role="menuitem"
+            tabindex="-1"
+            x-show="actionMenuCtx"
+            @click="actionMenuRemove()"
+          >
+            <span x-text="t('planner.remove')"></span>
+          </button>
+        </div>
+      </main>
+      <!-- recipe modal -->
+      <div
+        x-show="modalOpen"
+        class="modal-backdrop"
+        @click.self="modalOpen = false"
+        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-100"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+      >
+        <div
+          class="modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="recipe-modal-title"
+        >
+          <div class="modal-header">
+            <div>
+              <p
+                class="modal-title"
+                id="recipe-modal-title"
+                x-text="modalMode === 'replace' ? t('modal.titleReplace') : t('modal.titleAdd')"
+              ></p>
+              <p
+                class="modal-subtitle"
+                x-text="t('modal.subtitle', {meal: modalMt ? t('meal.' + modalMt) : '', date: formatDate(modalDate, {weekday: 'long', day: 'numeric', month: 'long'})})"
+              ></p>
+            </div>
+            <button
+              @click="modalOpen = false"
+              class="icon-btn"
+              :aria-label="t('modal.close')"
+            >
+              <svg
+                width="15"
+                height="15"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
 
-        <template x-if="recipesLoadedAt !== null && !modalSearch && recentRecipeObjects.length">
-          <div>
-            <p class="modal-section-label" x-text="t('modal.recentlyUsed')"></p>
-            <div class="recipe-grid">
-              <template x-for="r in recentRecipeObjects" :key="'recent-' + r.id">
-                <button @click="selectRecipe(r)" class="recipe-card recipe-card--recent">
-                  <img :src="r.image_url" alt="" loading="lazy" decoding="async" @error="_imgError($event, r.name)">
+          <div class="modal-search">
+            <svg
+              class="si"
+              width="13"
+              height="13"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+            <input
+              type="search"
+              x-model="modalSearch"
+              @input="modalLimit = 24"
+              :placeholder="t('modal.searchPlaceholder')"
+              x-ref="searchInput"
+              class="form-input"
+            />
+            <span
+              x-show="recipesRefreshing && recipesLoadedAt !== null"
+              class="plan-refreshing"
+              :aria-label="t('modal.refreshingRecipes')"
+              style="margin-left: 4px; flex-shrink: 0"
+            >
+              <svg
+                class="plan-refreshing__spin"
+                width="11"
+                height="11"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
+              </svg>
+            </span>
+          </div>
+
+          <div class="modal-body" @scroll="onModalScroll($event)">
+            <div
+              x-show="recipesLoadedAt === null"
+              class="center-msg"
+              x-text="t('modal.loadingRecipes')"
+            ></div>
+            <div
+              x-show="recipesError"
+              class="banner banner--error"
+              style="
+                margin-bottom: var(--space-4);
+                border-bottom: none;
+                border-radius: var(--radius-md);
+              "
+            >
+              <span x-text="t('error.recipeCache')" style="flex: 1"></span>
+              <button
+                @click="loadRecipes()"
+                class="banner__retry"
+                x-text="t('planner.retry')"
+              ></button>
+            </div>
+
+            <!-- sparkle prompt: empty slot, add mode, no search active -->
+            <template
+              x-if="recipesLoadedAt !== null && modalMode === 'add' && !hasSlot(modalDate, modalMt) && !modalSearch"
+            >
+              <button class="modal-sparkle" @click="modalSparkle()">
+                <span class="modal-sparkle__icon">✦</span>
+                <div class="modal-sparkle__body">
+                  <p
+                    class="modal-sparkle__title"
+                    x-text="t('modal.feelingLucky')"
+                  ></p>
+                  <p
+                    class="modal-sparkle__sub"
+                    x-text="t('modal.feelingLuckySub')"
+                  ></p>
+                </div>
+              </button>
+            </template>
+
+            <template
+              x-if="recipesLoadedAt !== null && !modalSearch && recentRecipeObjects.length"
+            >
+              <div>
+                <p
+                  class="modal-section-label"
+                  x-text="t('modal.recentlyUsed')"
+                ></p>
+                <div class="recipe-grid">
+                  <template
+                    x-for="r in recentRecipeObjects"
+                    :key="'recent-' + r.id"
+                  >
+                    <button
+                      @click="selectRecipe(r)"
+                      class="recipe-card recipe-card--recent"
+                    >
+                      <img
+                        :src="r.image_url"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        @error="_imgError($event, r.name)"
+                      />
+                      <span class="recipe-card__name" x-text="r.name"></span>
+                      <span
+                        class="recipe-card__badge"
+                        x-text="r._isNew ? t('modal.badgeNew') : t('modal.badgeRecent')"
+                      ></span>
+                    </button>
+                  </template>
+                </div>
+                <hr
+                  style="
+                    border: none;
+                    border-top: 1px solid var(--border);
+                    margin: var(--space-4) 0;
+                  "
+                />
+              </div>
+            </template>
+
+            <div
+              x-show="recipesLoadedAt !== null && filteredRecipes.length === 0"
+              class="center-msg"
+              x-text="t('modal.noMatch', {q: modalSearch})"
+            ></div>
+            <div
+              x-show="recipesLoadedAt !== null && filteredRecipes.length > 0"
+              class="recipe-grid"
+            >
+              <template x-for="r in visibleRecipes" :key="r.id">
+                <button @click="selectRecipe(r)" class="recipe-card">
+                  <img
+                    :src="r.image_url"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    @error="_imgError($event, r.name)"
+                  />
                   <span class="recipe-card__name" x-text="r.name"></span>
-                  <span class="recipe-card__badge" x-text="r._isNew ? t('modal.badgeNew') : t('modal.badgeRecent')"></span>
                 </button>
               </template>
             </div>
-            <hr style="border:none;border-top:1px solid var(--border);margin:var(--space-4) 0">
+            <div
+              x-show="hasMoreRecipes"
+              class="modal-load-more"
+              x-text="t('modal.loadingMore')"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        x-show="tooltipRecipe"
+        class="tooltip-floating"
+        x-transition:enter.duration.150ms.opacity.scale.95
+        x-transition:leave.duration.100ms.opacity.scale.95
+        :style="`left:${tooltipX}px;top:${tooltipY}px`"
+      >
+        <p class="tooltip__name" x-text="tooltipRecipe?.name"></p>
+        <p
+          x-show="tooltipRecipe?.description"
+          class="tooltip__desc"
+          x-text="tooltipRecipe?.description"
+        ></p>
+        <div x-show="tooltipRecipe?.tags?.length" class="tooltip__tags">
+          <template x-for="tag in tooltipRecipe?.tags" :key="tag">
+            <span class="tooltip__tag" x-text="tag"></span>
+          </template>
+        </div>
+      </div>
+
+      <!-- cook / preview mode -->
+      <div
+        x-show="cookOpen"
+        class="cook"
+        x-cloak
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        x-ref="cookPanel"
+        tabindex="-1"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cook-title"
+      >
+        <div class="cook__header">
+          <button
+            class="cook__close icon-btn"
+            @click="closeCook()"
+            :aria-label="t('modal.close')"
+          >
+            <svg
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+          <p
+            class="cook__title"
+            id="cook-title"
+            x-text="cookRecipe?.name || (cookLoading ? t('cook.loading') : '')"
+          ></p>
+        </div>
+
+        <div x-show="cookLoading" class="cook__state">
+          <div
+            class="skel"
+            style="
+              width: 60%;
+              height: 20px;
+              border-radius: 8px;
+              margin-bottom: var(--space-4);
+            "
+          ></div>
+          <div
+            class="skel"
+            style="
+              width: 90%;
+              height: 14px;
+              border-radius: 6px;
+              margin-bottom: var(--space-2);
+            "
+          ></div>
+          <div
+            class="skel"
+            style="width: 80%; height: 14px; border-radius: 6px"
+          ></div>
+        </div>
+
+        <div x-show="cookError" class="cook__state cook__state--error">
+          <p x-text="t('cook.loadError')"></p>
+          <button
+            class="btn btn-ghost"
+            @click="closeCook()"
+            x-text="t('modal.close')"
+          ></button>
+        </div>
+
+        <template x-if="!cookLoading && !cookError && cookRecipe">
+          <div class="cook__scroll">
+            <div class="cook__sheet">
+              <img
+                x-show="cookRecipe?.image_url"
+                class="cook__photo"
+                :src="cookRecipe?.image_url"
+                alt=""
+                @error="$event.target.style.display='none'"
+              />
+              <p
+                x-show="cookRecipe?.yield"
+                class="cook__yield"
+                x-text="cookRecipe?.yield"
+              ></p>
+
+              <h2 class="cook__section" x-text="t('cook.ingredients')"></h2>
+              <template x-if="cookIngredients.length === 0">
+                <p class="cook__empty" x-text="t('cook.noIngredients')"></p>
+              </template>
+              <template x-for="(ing, i) in cookIngredients" :key="i">
+                <div>
+                  <p
+                    x-show="ing.title"
+                    class="cook__ing-group"
+                    x-text="ing.title"
+                  ></p>
+                  <button
+                    class="cook__ing-item"
+                    :class="isCookIngredientChecked(i) && 'cook__ing-item--done'"
+                    role="checkbox"
+                    :aria-checked="isCookIngredientChecked(i)"
+                    @click="toggleCookIngredient(i)"
+                  >
+                    <span class="cook__ing-check" aria-hidden="true"></span>
+                    <span x-text="ing.text"></span>
+                  </button>
+                </div>
+              </template>
+
+              <h2 class="cook__section" x-text="t('cook.steps')"></h2>
+              <template x-if="cookSteps.length === 0">
+                <p class="cook__empty" x-text="t('cook.noSteps')"></p>
+              </template>
+              <ol class="cook__steps">
+                <template x-for="(step, i) in cookSteps" :key="i">
+                  <li>
+                    <button
+                      class="cook__step"
+                      :class="isCookStepChecked(i) && 'cook__step--done'"
+                      role="checkbox"
+                      :aria-checked="isCookStepChecked(i)"
+                      @click="toggleCookStep(i)"
+                    >
+                      <span class="cook__step-n" x-text="i + 1"></span>
+                      <span class="cook__step-body">
+                        <span
+                          x-show="step.title"
+                          class="cook__step-title"
+                          x-text="step.title"
+                        ></span>
+                        <span class="cook__step-text" x-text="step.text"></span>
+                      </span>
+                    </button>
+                  </li>
+                </template>
+              </ol>
+
+              <div class="opt-row cook__awake-row">
+                <span class="opt-label cook__awake-label">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="4" />
+                    <path
+                      d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"
+                    />
+                  </svg>
+                  <span x-text="t('cook.keepAwake')"></span>
+                </span>
+                <button
+                  role="switch"
+                  :aria-checked="cookKeepAwake"
+                  class="opt-toggle"
+                  :class="cookKeepAwake && 'opt-toggle--on'"
+                  @click="toggleCookKeepAwake()"
+                  :title="t('cook.keepAwake')"
+                ></button>
+              </div>
+              <p
+                x-show="cookKeepAwake && !_wakeLockActive"
+                class="cook__awake-warn"
+                x-text="t('cook.keepAwakeUnavailable')"
+              ></p>
+
+              <a
+                class="btn btn-ghost btn-full cook__mealie"
+                :href="getMealieLink(cookRecipe?.slug)"
+                target="_blank"
+                rel="noopener"
+              >
+                <span x-text="t('planner.openInMealie')"></span>
+                <svg
+                  width="13"
+                  height="13"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+              </a>
+            </div>
           </div>
         </template>
+      </div>
 
-        <div x-show="recipesLoadedAt !== null && filteredRecipes.length === 0" class="center-msg" x-text="t('modal.noMatch', {q: modalSearch})"></div>
-        <div x-show="recipesLoadedAt !== null && filteredRecipes.length > 0" class="recipe-grid">
-          <template x-for="r in visibleRecipes" :key="r.id">
-            <button @click="selectRecipe(r)" class="recipe-card">
-              <img :src="r.image_url" alt="" loading="lazy" decoding="async" @error="_imgError($event, r.name)">
-              <span class="recipe-card__name" x-text="r.name"></span>
+      <!-- notifications: toasts -->
+      <div class="notif-hub" aria-live="polite" aria-atomic="false">
+        <template x-for="toast in toasts" :key="toast.id">
+          <div
+            class="toast"
+            :class="'toast--' + toast.type"
+            x-transition:enter="toast-enter"
+            x-transition:enter-start="toast-enter-from"
+            x-transition:enter-end="toast-enter-to"
+            x-transition:leave="toast-leave"
+            x-transition:leave-start="toast-leave-from"
+            x-transition:leave-end="toast-leave-to"
+          >
+            <span class="toast__icon" aria-hidden="true"></span>
+            <span class="toast__msg" x-text="toast.msg"></span>
+            <button
+              class="toast__close"
+              @click="removeToast(toast.id)"
+              :aria-label="t('toast.dismiss')"
+            >
+              ×
             </button>
-          </template>
-        </div>
-        <div x-show="hasMoreRecipes" class="modal-load-more" x-text="t('modal.loadingMore')"></div>
-      </div>
-
-    </div>
-  </div>
-
-  <div x-show="tooltipRecipe" class="tooltip-floating"
-       x-transition:enter.duration.150ms.opacity.scale.95
-       x-transition:leave.duration.100ms.opacity.scale.95
-       :style="`left:${tooltipX}px;top:${tooltipY}px`">
-    <p class="tooltip__name" x-text="tooltipRecipe?.name"></p>
-    <p x-show="tooltipRecipe?.description" class="tooltip__desc" x-text="tooltipRecipe?.description"></p>
-    <div x-show="tooltipRecipe?.tags?.length" class="tooltip__tags">
-      <template x-for="tag in tooltipRecipe?.tags" :key="tag">
-        <span class="tooltip__tag" x-text="tag"></span>
-      </template>
-    </div>
-  </div>
-
-  <!-- cook / preview mode -->
-  <div x-show="cookOpen" class="cook" x-cloak
-       x-transition:enter="transition ease-out duration-200"
-       x-transition:enter-start="opacity-0"
-       x-transition:enter-end="opacity-100"
-       x-transition:leave="transition ease-in duration-150"
-       x-transition:leave-start="opacity-100"
-       x-transition:leave-end="opacity-0"
-       x-ref="cookPanel" tabindex="-1"
-       role="dialog" aria-modal="true" aria-labelledby="cook-title">
-    <div class="cook__header">
-      <button class="cook__close icon-btn" @click="closeCook()" :aria-label="t('modal.close')">
-        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-      </button>
-      <p class="cook__title" id="cook-title" x-text="cookRecipe?.name || (cookLoading ? t('cook.loading') : '')"></p>
-    </div>
-
-    <div x-show="cookLoading" class="cook__state">
-      <div class="skel" style="width:60%;height:20px;border-radius:8px;margin-bottom:var(--space-4)"></div>
-      <div class="skel" style="width:90%;height:14px;border-radius:6px;margin-bottom:var(--space-2)"></div>
-      <div class="skel" style="width:80%;height:14px;border-radius:6px"></div>
-    </div>
-
-    <div x-show="cookError" class="cook__state cook__state--error">
-      <p x-text="t('cook.loadError')"></p>
-      <button class="btn btn-ghost" @click="closeCook()" x-text="t('modal.close')"></button>
-    </div>
-
-    <template x-if="!cookLoading && !cookError && cookRecipe">
-      <div class="cook__scroll">
-        <div class="cook__sheet">
-          <img x-show="cookRecipe?.image_url" class="cook__photo" :src="cookRecipe?.image_url" alt=""
-               @error="$event.target.style.display='none'">
-          <p x-show="cookRecipe?.yield" class="cook__yield" x-text="cookRecipe?.yield"></p>
-
-          <h2 class="cook__section" x-text="t('cook.ingredients')"></h2>
-          <template x-if="cookIngredients.length === 0">
-            <p class="cook__empty" x-text="t('cook.noIngredients')"></p>
-          </template>
-          <template x-for="(ing, i) in cookIngredients" :key="i">
-            <div>
-              <p x-show="ing.title" class="cook__ing-group" x-text="ing.title"></p>
-              <button class="cook__ing-item" :class="isCookIngredientChecked(i) && 'cook__ing-item--done'"
-                      role="checkbox" :aria-checked="isCookIngredientChecked(i)"
-                      @click="toggleCookIngredient(i)">
-                <span class="cook__ing-check" aria-hidden="true"></span>
-                <span x-text="ing.text"></span>
-              </button>
-            </div>
-          </template>
-
-          <h2 class="cook__section" x-text="t('cook.steps')"></h2>
-          <template x-if="cookSteps.length === 0">
-            <p class="cook__empty" x-text="t('cook.noSteps')"></p>
-          </template>
-          <ol class="cook__steps">
-            <template x-for="(step, i) in cookSteps" :key="i">
-              <li>
-                <button class="cook__step" :class="isCookStepChecked(i) && 'cook__step--done'"
-                        role="checkbox" :aria-checked="isCookStepChecked(i)"
-                        @click="toggleCookStep(i)">
-                  <span class="cook__step-n" x-text="i + 1"></span>
-                  <span class="cook__step-body">
-                    <span x-show="step.title" class="cook__step-title" x-text="step.title"></span>
-                    <span class="cook__step-text" x-text="step.text"></span>
-                  </span>
-                </button>
-              </li>
-            </template>
-          </ol>
-
-          <div class="opt-row cook__awake-row">
-            <span class="opt-label cook__awake-label">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>
-              <span x-text="t('cook.keepAwake')"></span>
-            </span>
-            <button role="switch" :aria-checked="cookKeepAwake"
-                    class="opt-toggle" :class="cookKeepAwake && 'opt-toggle--on'"
-                    @click="toggleCookKeepAwake()"
-                    :title="t('cook.keepAwake')"></button>
+            <span class="toast__progress" aria-hidden="true"></span>
           </div>
-          <p x-show="cookKeepAwake && !_wakeLockActive" class="cook__awake-warn" x-text="t('cook.keepAwakeUnavailable')"></p>
-
-          <a class="btn btn-ghost btn-full cook__mealie" :href="getMealieLink(cookRecipe?.slug)" target="_blank" rel="noopener">
-            <span x-text="t('planner.openInMealie')"></span>
-            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-              <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-            </svg>
-          </a>
-        </div>
+        </template>
       </div>
-    </template>
-  </div>
 
-  <!-- notifications: toasts -->
-  <div class="notif-hub" aria-live="polite" aria-atomic="false">
-    <template x-for="toast in toasts" :key="toast.id">
-      <div class="toast" :class="'toast--' + toast.type"
+      <!-- undo bar: separate from notif-hub to avoid corrupting nth-child stacking -->
+      <div
+        x-show="undoBar"
+        class="undo-bar"
         x-transition:enter="toast-enter"
         x-transition:enter-start="toast-enter-from"
         x-transition:enter-end="toast-enter-to"
         x-transition:leave="toast-leave"
         x-transition:leave-start="toast-leave-from"
-        x-transition:leave-end="toast-leave-to">
-        <span class="toast__icon" aria-hidden="true"></span>
-        <span class="toast__msg" x-text="toast.msg"></span>
-        <button class="toast__close" @click="removeToast(toast.id)" :aria-label="t('toast.dismiss')">×</button>
-        <span class="toast__progress" aria-hidden="true"></span>
-      </div>
-    </template>
-  </div>
-
-  <!-- undo bar: separate from notif-hub to avoid corrupting nth-child stacking -->
-  <div x-show="undoBar" class="undo-bar"
-    x-transition:enter="toast-enter"
-    x-transition:enter-start="toast-enter-from"
-    x-transition:enter-end="toast-enter-to"
-    x-transition:leave="toast-leave"
-    x-transition:leave-start="toast-leave-from"
-    x-transition:leave-end="toast-leave-to">
-    <span x-text="undoMessage"></span>
-    <button class="undo-btn" @click="undoLastAction()" x-text="t('planner.undo')"></button>
-  </div>
-
-  <!-- floating add button -->
-  <button x-show="showQuickAdd && configured"
-          class="fab"
-          @click="openQuickAdd(_dateStr(new Date()), enabledMealTypes[0] || 'dinner')"
-          :title="t('quickAdd.title')"
-          x-transition:enter="transition ease-out duration-200"
-          x-transition:enter-start="opacity-0 scale-75"
-          x-transition:enter-end="opacity-100 scale-100"
-          x-transition:leave="transition ease-in duration-150"
-          x-transition:leave-start="opacity-100 scale-100"
-          x-transition:leave-end="opacity-0 scale-75">
-    <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-    </svg>
-  </button>
-
-  <!-- quick-add modal -->
-  <div x-show="quickAddOpen" class="modal-backdrop" @click.self="closeQuickAdd()"
-    x-transition:enter="transition ease-out duration-150"
-    x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-    x-transition:leave="transition ease-in duration-100"
-    x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
-    <div class="modal modal--compact" x-ref="quickAddModal" role="dialog" aria-modal="true" aria-labelledby="quick-add-title" :style="{ 'min-height': quickAddMinHeight ? quickAddMinHeight + 'px' : null }">
-
-      <div class="drag-handle" @touchstart.passive="_onSheetTouchStart($event, $refs.quickAddModal, () => closeQuickAdd(), 579)">
-        <div class="drag-pill"></div>
+        x-transition:leave-end="toast-leave-to"
+      >
+        <span x-text="undoMessage"></span>
+        <button
+          class="undo-btn"
+          @click="undoLastAction()"
+          x-text="t('planner.undo')"
+        ></button>
       </div>
 
-      <div class="modal-header">
-        <div>
-          <p class="modal-title" id="quick-add-title" x-text="t('quickAdd.title')"></p>
-        </div>
-        <button @click="closeQuickAdd()" class="icon-btn" :title="t('modal.close')">
-          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
+      <!-- floating add button -->
+      <button
+        x-show="showQuickAdd && configured"
+        class="fab"
+        @click="openQuickAdd(_dateStr(new Date()), enabledMealTypes[0] || 'dinner')"
+        :title="t('quickAdd.title')"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 scale-75"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-75"
+      >
+        <svg
+          width="22"
+          height="22"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2.5"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 4v16m8-8H4"
+          />
+        </svg>
+      </button>
 
-      <div class="qa-tabs">
-        <button x-show="aiImportEnabled" class="qa-tab" :class="quickAddTab === 'image' && 'qa-tab--on'"
-                @click="_switchQuickAddTab('image')"
-                x-text="t('quickAdd.tabImage')"></button>
-        <button class="qa-tab" :class="quickAddTab === 'url' && 'qa-tab--on'"
-                @click="_switchQuickAddTab('url'); $nextTick(() => $refs.quickAddUrlInput?.focus())"
-                x-text="t('quickAdd.tabUrl')"></button>
-        <button class="qa-tab" :class="quickAddTab === 'recipe' && 'qa-tab--on'"
-                @click="_switchQuickAddTab('recipe'); $nextTick(() => $refs.quickAddNameInput?.focus())"
-                x-text="t('quickAdd.tabNew')"></button>
-      </div>
+      <!-- quick-add modal -->
+      <div
+        x-show="quickAddOpen"
+        class="modal-backdrop"
+        @click.self="closeQuickAdd()"
+        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-100"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+      >
+        <div
+          class="modal modal--compact"
+          x-ref="quickAddModal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quick-add-title"
+          :style="{ 'min-height': quickAddMinHeight ? quickAddMinHeight + 'px' : null }"
+        >
+          <div
+            class="drag-handle"
+            @touchstart.passive="_onSheetTouchStart($event, $refs.quickAddModal, () => closeQuickAdd(), 579)"
+          >
+            <div class="drag-pill"></div>
+          </div>
 
-      <div x-show="quickAddTab === 'url'" class="qa-body"
-           x-transition:enter="transition ease-out duration-100"
-           x-transition:enter-start="opacity-0"
-           x-transition:enter-end="opacity-100">
-        <div class="form-stack">
-          <div class="form-field">
-            <label class="form-label" x-text="t('quickAdd.urlLabel')"></label>
-            <input type="url" x-model="quickAddUrl" x-ref="quickAddUrlInput"
-                   :placeholder="t('quickAdd.urlPlaceholder')"
-                   class="form-input"
-                   :disabled="quickAddLoading"
-                   @keydown.enter="!quickAddLoading && importRecipeFromUrl()">
-          </div>
-          <p class="qa-hint" x-text="t('quickAdd.urlHint')"></p>
-          <p x-show="!videoInstructionsEnabled && _isVideoUrl(quickAddUrl)" class="qa-hint qa-hint--warn" x-text="t('quickAdd.videoNoAudioWarn')"></p>
-        </div>
-      </div>
-
-      <div x-show="quickAddTab === 'recipe'" class="qa-body"
-           x-transition:enter="transition ease-out duration-100"
-           x-transition:enter-start="opacity-0"
-           x-transition:enter-end="opacity-100">
-        <div class="form-stack">
-          <div class="form-field">
-            <label class="form-label" x-text="t('quickAdd.nameLabel')"></label>
-            <input type="text" x-model="quickAddName" x-ref="quickAddNameInput"
-                   :placeholder="t('quickAdd.namePlaceholder')"
-                   class="form-input"
-                   maxlength="200"
-                   :disabled="quickAddLoading"
-                   @keydown.enter="!quickAddLoading && quickCreateRecipe()">
-          </div>
-          <div class="form-field">
-            <label class="form-label" x-text="t('quickAdd.imageLabel')"></label>
-            <label class="qa-file-label" :class="quickAddImageFile && 'qa-file-label--has-file'">
-              <svg x-show="!quickAddImagePreview" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              <img x-show="quickAddImagePreview" :src="quickAddImagePreview" class="qa-preview" alt="">
-              <span class="qa-file-name" x-text="quickAddImageFile ? quickAddImageFile.name : t('quickAdd.imagePlaceholder')"></span>
-              <input type="file" class="qa-file-input" accept="image/*" @change="onQuickAddFileChange($event)">
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <div x-show="quickAddTab === 'image'" class="qa-body"
-           x-transition:enter="transition ease-out duration-100"
-           x-transition:enter-start="opacity-0"
-           x-transition:enter-end="opacity-100">
-        <div class="form-stack">
-          <div class="form-field" x-show="imageImportEnabled">
-            <label class="form-label" x-text="t('quickAdd.imageScanLabel')"></label>
-            <label class="qa-file-label" :class="quickAddScanFiles.length && 'qa-file-label--has-file'">
-              <svg x-show="!quickAddScanPreview" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              <img x-show="quickAddScanPreview" :src="quickAddScanPreview" class="qa-preview" alt="">
-              <span class="qa-file-name" x-text="quickAddScanLabel()"></span>
-              <input type="file" class="qa-file-input" accept="image/*" multiple x-ref="quickAddScanInput" @change="onQuickAddScanFileChange($event)">
-            </label>
-          </div>
-          <div class="form-field">
-            <label class="form-label" x-text="t('quickAdd.aiUrlLabel')"></label>
-            <input type="url" x-model="quickAddAiUrl"
-                   :placeholder="t('quickAdd.urlPlaceholder')"
-                   class="form-input"
-                   :disabled="quickAddLoading">
-          </div>
-          <p x-show="!videoInstructionsEnabled && _isVideoUrl(quickAddAiUrl)" class="qa-hint qa-hint--warn" x-text="t('quickAdd.videoNoAudioWarn')"></p>
-          <div class="form-field">
-            <label class="form-label" x-text="t('quickAdd.aiTextLabel')"></label>
-            <textarea x-model="quickAddText" x-ref="quickAddTextInput" rows="4"
-                      class="form-input"
-                      :placeholder="t('quickAdd.aiTextPlaceholder')"
-                      maxlength="20000"
-                      :disabled="quickAddLoading"></textarea>
-          </div>
-          <p class="qa-hint" x-text="t('quickAdd.imageScanHint')"></p>
-          <div class="opt-row">
-            <span class="opt-label" x-text="t('settings.translateRecipe')"></span>
-            <button role="switch" :aria-checked="translateRecipe"
-                    class="opt-toggle" :class="translateRecipe && 'opt-toggle--on'"
-                    @click="translateRecipe = !translateRecipe; _saveSettings({translate_recipe: translateRecipe})"
-                    :title="t('settings.translateRecipe')"></button>
-          </div>
-          <div class="opt-row">
-            <span class="opt-label" x-text="t('quickAdd.createNewOrganizers')"></span>
-            <button role="switch" :aria-checked="createNewOrganizers"
-                    class="opt-toggle" :class="createNewOrganizers && 'opt-toggle--on'"
-                    @click="createNewOrganizers = !createNewOrganizers; _saveSettings({create_new_organizers: createNewOrganizers})"
-                    :title="t('quickAdd.createNewOrganizers')"></button>
-          </div>
-        </div>
-      </div>
-
-      <div class="qa-footer">
-        <template x-if="quickAddDone">
-          <div class="qa-done">
-            <div class="qa-done__row">
-              <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" class="qa-done__icon"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              <span class="qa-done__name" x-text="quickAddDone.name"></span>
+          <div class="modal-header">
+            <div>
+              <p
+                class="modal-title"
+                id="quick-add-title"
+                x-text="t('quickAdd.title')"
+              ></p>
             </div>
-            <a :href="getMealieLink(quickAddDone.slug)" target="_blank" rel="noopener noreferrer"
-               class="btn btn-ghost btn-full" x-text="t('quickAdd.openInMealie')"></a>
-            <button @click="closeQuickAdd()" class="btn btn-ghost btn-full" x-text="t('modal.close')"></button>
+            <button
+              @click="closeQuickAdd()"
+              class="icon-btn"
+              :title="t('modal.close')"
+            >
+              <svg
+                width="15"
+                height="15"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
           </div>
-        </template>
 
-        <template x-if="!quickAddDone">
-          <div class="qa-footer-actions">
-            <p x-show="quickAddError" class="error-msg" x-text="quickAddError"></p>
+          <div class="qa-tabs">
+            <button
+              x-show="aiImportEnabled"
+              class="qa-tab"
+              :class="quickAddTab === 'image' && 'qa-tab--on'"
+              @click="_switchQuickAddTab('image')"
+              x-text="t('quickAdd.tabImage')"
+            ></button>
+            <button
+              class="qa-tab"
+              :class="quickAddTab === 'url' && 'qa-tab--on'"
+              @click="_switchQuickAddTab('url'); $nextTick(() => $refs.quickAddUrlInput?.focus())"
+              x-text="t('quickAdd.tabUrl')"
+            ></button>
+            <button
+              class="qa-tab"
+              :class="quickAddTab === 'recipe' && 'qa-tab--on'"
+              @click="_switchQuickAddTab('recipe'); $nextTick(() => $refs.quickAddNameInput?.focus())"
+              x-text="t('quickAdd.tabNew')"
+            ></button>
+          </div>
 
-            <div x-show="quickAddLoading && quickAddSlow" class="qa-slow-row">
-              <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="qa-slow-icon" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span x-text="quickAddIsVideo ? t('quickAdd.slowVideo') : t('quickAdd.slowGeneric')"></span>
+          <div
+            x-show="quickAddTab === 'url'"
+            class="qa-body"
+            x-transition:enter="transition ease-out duration-100"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+          >
+            <div class="form-stack">
+              <div class="form-field">
+                <label
+                  class="form-label"
+                  x-text="t('quickAdd.urlLabel')"
+                ></label>
+                <input
+                  type="url"
+                  x-model="quickAddUrl"
+                  x-ref="quickAddUrlInput"
+                  :placeholder="t('quickAdd.urlPlaceholder')"
+                  class="form-input"
+                  :disabled="quickAddLoading"
+                  @keydown.enter="!quickAddLoading && importRecipeFromUrl()"
+                />
+              </div>
+              <p class="qa-hint" x-text="t('quickAdd.urlHint')"></p>
+              <p
+                x-show="!videoInstructionsEnabled && _isVideoUrl(quickAddUrl)"
+                class="qa-hint qa-hint--warn"
+                x-text="t('quickAdd.videoNoAudioWarn')"
+              ></p>
             </div>
+          </div>
 
-            <template x-if="quickAddAiFallback && quickAddTab === 'url'">
-              <div class="qa-fallback-prompt">
-                <p class="qa-hint" x-text="t('quickAdd.aiFallbackPrompt')"></p>
-                <button @click="retryImportWithAi()" :disabled="quickAddLoading"
-                        class="btn btn-accent-outline btn-full" x-text="t('quickAdd.btnRetryAi')"></button>
+          <div
+            x-show="quickAddTab === 'recipe'"
+            class="qa-body"
+            x-transition:enter="transition ease-out duration-100"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+          >
+            <div class="form-stack">
+              <div class="form-field">
+                <label
+                  class="form-label"
+                  x-text="t('quickAdd.nameLabel')"
+                ></label>
+                <input
+                  type="text"
+                  x-model="quickAddName"
+                  x-ref="quickAddNameInput"
+                  :placeholder="t('quickAdd.namePlaceholder')"
+                  class="form-input"
+                  maxlength="200"
+                  :disabled="quickAddLoading"
+                  @keydown.enter="!quickAddLoading && quickCreateRecipe()"
+                />
+              </div>
+              <div class="form-field">
+                <label
+                  class="form-label"
+                  x-text="t('quickAdd.imageLabel')"
+                ></label>
+                <label
+                  class="qa-file-label"
+                  :class="quickAddImageFile && 'qa-file-label--has-file'"
+                >
+                  <svg
+                    x-show="!quickAddImagePreview"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                  </svg>
+                  <img
+                    x-show="quickAddImagePreview"
+                    :src="quickAddImagePreview"
+                    class="qa-preview"
+                    alt=""
+                  />
+                  <span
+                    class="qa-file-name"
+                    x-text="quickAddImageFile ? quickAddImageFile.name : t('quickAdd.imagePlaceholder')"
+                  ></span>
+                  <input
+                    type="file"
+                    class="qa-file-input"
+                    accept="image/*"
+                    @change="onQuickAddFileChange($event)"
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div
+            x-show="quickAddTab === 'image'"
+            class="qa-body"
+            x-transition:enter="transition ease-out duration-100"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+          >
+            <div class="form-stack">
+              <div class="form-field" x-show="imageImportEnabled">
+                <label
+                  class="form-label"
+                  x-text="t('quickAdd.imageScanLabel')"
+                ></label>
+                <label
+                  class="qa-file-label"
+                  :class="quickAddScanFiles.length && 'qa-file-label--has-file'"
+                >
+                  <svg
+                    x-show="!quickAddScanPreview"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                  </svg>
+                  <img
+                    x-show="quickAddScanPreview"
+                    :src="quickAddScanPreview"
+                    class="qa-preview"
+                    alt=""
+                  />
+                  <span
+                    class="qa-file-name"
+                    x-text="quickAddScanLabel()"
+                  ></span>
+                  <input
+                    type="file"
+                    class="qa-file-input"
+                    accept="image/*"
+                    multiple
+                    x-ref="quickAddScanInput"
+                    @change="onQuickAddScanFileChange($event)"
+                  />
+                </label>
+              </div>
+              <div class="form-field">
+                <label
+                  class="form-label"
+                  x-text="t('quickAdd.aiUrlLabel')"
+                ></label>
+                <input
+                  type="url"
+                  x-model="quickAddAiUrl"
+                  :placeholder="t('quickAdd.urlPlaceholder')"
+                  class="form-input"
+                  :disabled="quickAddLoading"
+                />
+              </div>
+              <p
+                x-show="!videoInstructionsEnabled && _isVideoUrl(quickAddAiUrl)"
+                class="qa-hint qa-hint--warn"
+                x-text="t('quickAdd.videoNoAudioWarn')"
+              ></p>
+              <div class="form-field">
+                <label
+                  class="form-label"
+                  x-text="t('quickAdd.aiTextLabel')"
+                ></label>
+                <textarea
+                  x-model="quickAddText"
+                  x-ref="quickAddTextInput"
+                  rows="4"
+                  class="form-input"
+                  :placeholder="t('quickAdd.aiTextPlaceholder')"
+                  maxlength="20000"
+                  :disabled="quickAddLoading"
+                ></textarea>
+              </div>
+              <p class="qa-hint" x-text="t('quickAdd.imageScanHint')"></p>
+              <div class="opt-row">
+                <span
+                  class="opt-label"
+                  x-text="t('settings.translateRecipe')"
+                ></span>
+                <button
+                  role="switch"
+                  :aria-checked="translateRecipe"
+                  class="opt-toggle"
+                  :class="translateRecipe && 'opt-toggle--on'"
+                  @click="translateRecipe = !translateRecipe; _saveSettings({translate_recipe: translateRecipe})"
+                  :title="t('settings.translateRecipe')"
+                ></button>
+              </div>
+              <div class="opt-row">
+                <span
+                  class="opt-label"
+                  x-text="t('quickAdd.createNewOrganizers')"
+                ></span>
+                <button
+                  role="switch"
+                  :aria-checked="createNewOrganizers"
+                  class="opt-toggle"
+                  :class="createNewOrganizers && 'opt-toggle--on'"
+                  @click="createNewOrganizers = !createNewOrganizers; _saveSettings({create_new_organizers: createNewOrganizers})"
+                  :title="t('quickAdd.createNewOrganizers')"
+                ></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="qa-footer">
+            <template x-if="quickAddDone">
+              <div class="qa-done">
+                <div class="qa-done__row">
+                  <svg
+                    width="15"
+                    height="15"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    class="qa-done__icon"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                  <span class="qa-done__name" x-text="quickAddDone.name"></span>
+                </div>
+                <a
+                  :href="getMealieLink(quickAddDone.slug)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-ghost btn-full"
+                  x-text="t('quickAdd.openInMealie')"
+                ></a>
+                <button
+                  @click="closeQuickAdd()"
+                  class="btn btn-ghost btn-full"
+                  x-text="t('modal.close')"
+                ></button>
               </div>
             </template>
 
-            <!-- URL import button: Mealie: POST /api/recipes/create/url (video URLs: POST /api/recipes/create/ai) -->
-            <button x-show="quickAddTab === 'url'"
-                    @click="importRecipeFromUrl()"
-                    :disabled="quickAddLoading || !quickAddUrl.trim()"
-                    class="btn btn-primary btn-full">
-              <svg x-show="quickAddLoading" class="btn-spinner" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-              <span x-show="!quickAddLoading" x-text="t('quickAdd.btnImport')"></span>
-              <span x-show="quickAddLoading" x-text="t('quickAdd.importing')"></span>
-            </button>
+            <template x-if="!quickAddDone">
+              <div class="qa-footer-actions">
+                <p
+                  x-show="quickAddError"
+                  class="error-msg"
+                  x-text="quickAddError"
+                ></p>
 
-            <!-- New recipe button: Mealie: POST /api/recipes (create by name), then POST /api/recipes/{slug}/image if image attached -->
-            <button x-show="quickAddTab === 'recipe'"
-                    @click="quickCreateRecipe()"
-                    :disabled="quickAddLoading || !quickAddName.trim()"
-                    class="btn btn-primary btn-full">
-              <svg x-show="quickAddLoading" class="btn-spinner" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-              <span x-show="!quickAddLoading" x-text="t('quickAdd.btnCreate')"></span>
-              <span x-show="quickAddLoading" x-text="t('quickAdd.creating')"></span>
-            </button>
+                <div
+                  x-show="quickAddLoading && quickAddSlow"
+                  class="qa-slow-row"
+                >
+                  <svg
+                    width="13"
+                    height="13"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    class="qa-slow-icon"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  <span
+                    x-text="quickAddIsVideo ? t('quickAdd.slowVideo') : t('quickAdd.slowGeneric')"
+                  ></span>
+                </div>
 
-            <!-- AI import button: Mealie: POST /api/recipes/create/ai (photos, pasted text and/or a link) -->
-            <button x-show="quickAddTab === 'image'"
-                    @click="importRecipeWithAi()"
-                    :disabled="quickAddLoading || (!quickAddScanFiles.length && !quickAddText.trim() && !quickAddAiUrl.trim())"
-                    class="btn btn-primary btn-full">
-              <svg x-show="quickAddLoading" class="btn-spinner" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-              <span x-show="!quickAddLoading" x-text="t('quickAdd.btnImportImage')"></span>
-              <span x-show="quickAddLoading" x-text="t('quickAdd.importingImage')"></span>
-            </button>
+                <template x-if="quickAddAiFallback && quickAddTab === 'url'">
+                  <div class="qa-fallback-prompt">
+                    <p
+                      class="qa-hint"
+                      x-text="t('quickAdd.aiFallbackPrompt')"
+                    ></p>
+                    <button
+                      @click="retryImportWithAi()"
+                      :disabled="quickAddLoading"
+                      class="btn btn-accent-outline btn-full"
+                      x-text="t('quickAdd.btnRetryAi')"
+                    ></button>
+                  </div>
+                </template>
 
-            <button @click="closeQuickAdd()" :disabled="quickAddLoading" class="btn btn-ghost btn-full" x-text="t('modal.close')"></button>
+                <!-- URL import button: Mealie: POST /api/recipes/create/url (video URLs: POST /api/recipes/create/ai) -->
+                <button
+                  x-show="quickAddTab === 'url'"
+                  @click="importRecipeFromUrl()"
+                  :disabled="quickAddLoading || !quickAddUrl.trim()"
+                  class="btn btn-primary btn-full"
+                >
+                  <svg
+                    x-show="quickAddLoading"
+                    class="btn-spinner"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
+                  </svg>
+                  <span
+                    x-show="!quickAddLoading"
+                    x-text="t('quickAdd.btnImport')"
+                  ></span>
+                  <span
+                    x-show="quickAddLoading"
+                    x-text="t('quickAdd.importing')"
+                  ></span>
+                </button>
+
+                <!-- New recipe button: Mealie: POST /api/recipes (create by name), then POST /api/recipes/{slug}/image if image attached -->
+                <button
+                  x-show="quickAddTab === 'recipe'"
+                  @click="quickCreateRecipe()"
+                  :disabled="quickAddLoading || !quickAddName.trim()"
+                  class="btn btn-primary btn-full"
+                >
+                  <svg
+                    x-show="quickAddLoading"
+                    class="btn-spinner"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
+                  </svg>
+                  <span
+                    x-show="!quickAddLoading"
+                    x-text="t('quickAdd.btnCreate')"
+                  ></span>
+                  <span
+                    x-show="quickAddLoading"
+                    x-text="t('quickAdd.creating')"
+                  ></span>
+                </button>
+
+                <!-- AI import button: Mealie: POST /api/recipes/create/ai (photos, pasted text and/or a link) -->
+                <button
+                  x-show="quickAddTab === 'image'"
+                  @click="importRecipeWithAi()"
+                  :disabled="quickAddLoading || (!quickAddScanFiles.length && !quickAddText.trim() && !quickAddAiUrl.trim())"
+                  class="btn btn-primary btn-full"
+                >
+                  <svg
+                    x-show="quickAddLoading"
+                    class="btn-spinner"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
+                  </svg>
+                  <span
+                    x-show="!quickAddLoading"
+                    x-text="t('quickAdd.btnImportImage')"
+                  ></span>
+                  <span
+                    x-show="quickAddLoading"
+                    x-text="t('quickAdd.importingImage')"
+                  ></span>
+                </button>
+
+                <button
+                  @click="closeQuickAdd()"
+                  :disabled="quickAddLoading"
+                  class="btn btn-ghost btn-full"
+                  x-text="t('modal.close')"
+                ></button>
+              </div>
+            </template>
           </div>
-        </template>
+        </div>
       </div>
 
-    </div>
-  </div>
-
-  <div id="logout-modal" hidden class="logout-backdrop">
-    <div class="modal" style="max-width:340px;align-items:stretch;gap:0;padding:var(--space-5);text-align:center">
-      <p style="font-size:var(--text-base);font-weight:600;margin-bottom:4px" x-text="t('logout.title')"></p>
-      <p style="font-size:var(--text-sm);color:var(--text-muted);margin-bottom:var(--space-5)" x-text="t('logout.desc')"></p>
-      <div style="display:flex;gap:var(--space-3)">
-        <button id="logout-cancel" class="btn btn-ghost" style="flex:1;justify-content:center" x-text="t('logout.cancel')"></button>
-        <button id="logout-confirm" class="btn btn-primary" style="flex:1;justify-content:center" x-text="t('logout.confirm')"></button>
+      <div id="logout-modal" hidden class="logout-backdrop">
+        <div
+          class="modal"
+          style="
+            max-width: 340px;
+            align-items: stretch;
+            gap: 0;
+            padding: var(--space-5);
+            text-align: center;
+          "
+        >
+          <p
+            style="
+              font-size: var(--text-base);
+              font-weight: 600;
+              margin-bottom: 4px;
+            "
+            x-text="t('logout.title')"
+          ></p>
+          <p
+            style="
+              font-size: var(--text-sm);
+              color: var(--text-muted);
+              margin-bottom: var(--space-5);
+            "
+            x-text="t('logout.desc')"
+          ></p>
+          <div style="display: flex; gap: var(--space-3)">
+            <button
+              id="logout-cancel"
+              class="btn btn-ghost"
+              style="flex: 1; justify-content: center"
+              x-text="t('logout.cancel')"
+            ></button>
+            <button
+              id="logout-confirm"
+              class="btn btn-primary"
+              style="flex: 1; justify-content: center"
+              x-text="t('logout.confirm')"
+            ></button>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-
-</div>
-<script src="{{ ingress_path }}/assets/app.js"></script>
-<script src="{{ ingress_path }}/assets/logout.js"></script>
-</body>
+    <script src="{{ ingress_path }}/assets/app.js"></script>
+    <script src="{{ ingress_path }}/assets/logout.js"></script>
+  </body>
 </html>

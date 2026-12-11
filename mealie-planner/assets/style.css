@@ -2918,6 +2918,10 @@ a.action-menu__item {
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
+.framed .cook {
+  padding-top: 0;
+  padding-bottom: 0;
+}
 .cook:focus {
   outline: none;
 }
