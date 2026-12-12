@@ -10,8 +10,9 @@
         "dark": "Mørkt"
     },
     "onboard": {
-        "title": "Hvad spiser vi i denne uge?",
-        "desc": "Forbind din Mealie-instans for at gennemse dit opskriftsbibliotek og planlæg måltider for ugen, direkte i Home Assistant."
+        "title": "Forbind Mealie",
+        "tokenHint": "Opret et token i Mealie under Profil → API-tokens.",
+        "tokenLink": "Åbn API-tokens"
     },
     "settings": {
         "title": "Indstillinger",

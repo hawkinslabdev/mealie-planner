@@ -10,8 +10,9 @@
         "dark": "Mörkt"
     },
     "onboard": {
-        "title": "Vad ska vi äta den här veckan?",
-        "desc": "Anslut din Mealie-instans för att bläddra i ditt receptbibliotek och planera måltider för veckan, direkt i Home Assistant."
+        "title": "Anslut Mealie",
+        "tokenHint": "Skapa en token i Mealie under Profil → API-tokens.",
+        "tokenLink": "Öppna API-tokens"
     },
     "settings": {
         "title": "Inställningar",

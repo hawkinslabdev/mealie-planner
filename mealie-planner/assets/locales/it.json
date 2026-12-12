@@ -10,8 +10,9 @@
         "dark": "Scuro"
     },
     "onboard": {
-        "title": "Cosa si mangia per cena questa settimana?",
-        "desc": "Collega la tua istanza Mealie per sfogliare la tua raccolta di ricette e pianificare i pasti della settimana, direttamente qui su Home Assistant."
+        "title": "Collega Mealie",
+        "tokenHint": "Crea un token in Mealie in Profilo → Token API.",
+        "tokenLink": "Apri token API"
     },
     "settings": {
         "title": "Impostazioni",

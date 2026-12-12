@@ -10,8 +10,9 @@
         "dark": "Escuro"
     },
     "onboard": {
-        "title": "O que vamos comer essa semana?",
-        "desc": "Conecte sua instância do Mealie para navegar pela sua biblioteca de receitas e planejar refeições para a semana, diretamente no Home Assistant."
+        "title": "Conectar Mealie",
+        "tokenHint": "Crie um token no Mealie em Perfil → Tokens de API.",
+        "tokenLink": "Abrir tokens de API"
     },
     "settings": {
         "title": "Configurações",

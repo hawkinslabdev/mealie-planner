@@ -84,6 +84,7 @@ function planner() {
     settingsForm: { mealie_url: "", api_token: "" },
     settingsSaving: false,
     settingsError: null,
+    settingsErrorField: null,
     editingConnection: false,
     savedMealieUrl: "",
 
@@ -1445,9 +1446,21 @@ function planner() {
         if (!this.mobileDays.length) await this.initMobileScroll();
       } catch (e) {
         this.settingsError = e.message || this.t("error.saveFallback");
+        this.settingsErrorField = /token/i.test(this.settingsError)
+          ? "token"
+          : "url";
       } finally {
         this.settingsSaving = false;
       }
+    },
+
+    get tokenPageUrl() {
+      const base = (this.settingsForm.mealie_url || "")
+        .trim()
+        .replace(/\/+$/, "");
+      return /^https?:\/\/[^/\s]+/i.test(base)
+        ? `${base}/user/profile/api-tokens`
+        : null;
     },
 
     toggleEditConnection() {

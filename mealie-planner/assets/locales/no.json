@@ -10,8 +10,9 @@
         "dark": "Mørkt"
     },
     "onboard": {
-        "title": "Hva skal vi spise denne uken?",
-        "desc": "Koble til din Mealie-instans for å bla gjennom oppskriftsbiblioteket og planlegge måltider for uken, rett i Home Assistant."
+        "title": "Koble til Mealie",
+        "tokenHint": "Opprett et token i Mealie under Profil → API-tokens.",
+        "tokenLink": "Åpne API-tokens"
     },
     "settings": {
         "title": "Innstillinger",

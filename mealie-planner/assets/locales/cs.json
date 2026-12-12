@@ -10,8 +10,9 @@
         "dark": "Tmavý"
     },
     "onboard": {
-        "title": "Co je tento týden v menu?",
-        "desc": "Připojte své prostředí Mealie, abyste mohli vyhledávat ve své knihovně receptů a plánovat jídla na týden přímo v Home Assistant."
+        "title": "Připojit Mealie",
+        "tokenHint": "Vytvořte token v Mealie v části Profil → API tokeny.",
+        "tokenLink": "Otevřít API tokeny"
     },
     "settings": {
         "title": "Nastavení",

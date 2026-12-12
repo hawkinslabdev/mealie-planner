@@ -10,8 +10,9 @@
         "dark": "Dunkel"
     },
     "onboard": {
-        "title": "Was gibt es diese Woche zu essen?",
-        "desc": "Verbinde deine Mealie-Instanz, um deine Rezeptbibliothek zu durchsuchen und Mahlzeiten für die Woche zu planen – direkt in Home Assistant."
+        "title": "Mealie verbinden",
+        "tokenHint": "Erstelle in Mealie unter Profil → API-Tokens ein Token.",
+        "tokenLink": "API-Tokens öffnen"
     },
     "settings": {
         "title": "Einstellungen",

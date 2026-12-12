@@ -10,8 +10,9 @@
         "dark": "Sombre"
     },
     "onboard": {
-        "title": "Qu'est-ce qu'on mange cette semaine ?",
-        "desc": "Connectez votre instance Mealie pour parcourir votre bibliothèque de recettes et planifier vos repas pour la semaine, directement dans Home Assistant."
+        "title": "Connecter Mealie",
+        "tokenHint": "Créez un jeton dans Mealie sous Profil → Jetons API.",
+        "tokenLink": "Ouvrir les jetons API"
     },
     "settings": {
         "title": "Paramètres",

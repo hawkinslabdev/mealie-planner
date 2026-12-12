@@ -10,8 +10,9 @@
         "dark": "深色"
     },
     "onboard": {
-        "title": "这周吃什么？",
-        "desc": "连接你的 Mealie 实例，直接在 Home Assistant 里浏览菜谱库、安排一周的餐食。"
+        "title": "连接 Mealie",
+        "tokenHint": "在 Mealie 的 个人资料 → API 令牌 中创建令牌。",
+        "tokenLink": "打开 API 令牌"
     },
     "settings": {
         "title": "设置",

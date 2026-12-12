@@ -10,8 +10,9 @@
         "dark": "Sötét"
     },
     "onboard": {
-        "title": "Mit eszünk ezen a héten?",
-        "desc": "Kösd össze a Mealie-t, hogy böngészhesd a receptjeidet és megtervezhesd a heti étkezéseket, közvetlenül a Home Assistantban."
+        "title": "Mealie csatlakoztatása",
+        "tokenHint": "Hozz létre tokent a Mealie-ben: Profil → API-tokenek.",
+        "tokenLink": "API-tokenek megnyitása"
     },
     "settings": {
         "title": "Beállítások",

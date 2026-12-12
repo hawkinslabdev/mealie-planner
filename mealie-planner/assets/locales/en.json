@@ -10,8 +10,9 @@
         "dark": "Dark"
     },
     "onboard": {
-        "title": "What's for dinner this week?",
-        "desc": "Connect your Mealie instance to browse your recipe library and plan meals for the week, right here in Home Assistant."
+        "title": "Connect Mealie",
+        "tokenHint": "Create a token in Mealie under Profile → API tokens.",
+        "tokenLink": "Open API tokens"
     },
     "settings": {
         "title": "Settings",

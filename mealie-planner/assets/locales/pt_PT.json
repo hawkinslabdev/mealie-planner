@@ -10,8 +10,9 @@
         "dark": "Escuro"
     },
     "onboard": {
-        "title": "O que vamos comer esta semana?",
-        "desc": "Liga a tua instância do Mealie para percorrer a tua biblioteca de receitas e planear as refeições da semana, aqui mesmo no Home Assistant."
+        "title": "Ligar ao Mealie",
+        "tokenHint": "Crie um token no Mealie em Perfil → Tokens de API.",
+        "tokenLink": "Abrir tokens de API"
     },
     "settings": {
         "title": "Definições",

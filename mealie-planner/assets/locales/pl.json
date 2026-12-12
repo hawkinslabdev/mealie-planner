@@ -10,8 +10,9 @@
         "dark": "Ciemny"
     },
     "onboard": {
-        "title": "Co jemy w tym tygodniu?",
-        "desc": "Połącz swoją instancję Mealie, aby przeglądać bibliotekę przepisów i planować posiłki na cały tydzień: bezpośrednio w Home Assistant."
+        "title": "Połącz z Mealie",
+        "tokenHint": "Utwórz token w Mealie w sekcji Profil → Tokeny API.",
+        "tokenLink": "Otwórz tokeny API"
     },
     "settings": {
         "title": "Ustawienia",

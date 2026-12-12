@@ -10,8 +10,9 @@
         "dark": "Donker"
     },
     "onboard": {
-        "title": "Wat staat er deze week op het menu?",
-        "desc": "Verbind je Mealie-omgeving om je receptenbibliotheek te doorzoeken en maaltijden voor de week te plannen, rechtstreeks in Home Assistant."
+        "title": "Mealie koppelen",
+        "tokenHint": "Maak een token aan in Mealie onder Profiel → API-tokens.",
+        "tokenLink": "API-tokens openen"
     },
     "settings": {
         "title": "Instellingen",

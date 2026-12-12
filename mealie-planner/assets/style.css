@@ -433,37 +433,6 @@ body {
 .settings-wrap {
   display: block;
 }
-.onboard-welcome {
-  display: none;
-}
-@media (max-width: 719px) {
-  .onboard-welcome {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-5);
-    border-bottom: 1px solid var(--border);
-    background: var(--accent-muted);
-    flex-shrink: 0;
-  }
-  .onboard-icon {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-    color: var(--accent-text);
-    display: block;
-  }
-  .onboard-title {
-    display: none;
-  }
-  .onboard-desc {
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    line-height: 1.5;
-    max-width: none;
-    margin: 0;
-  }
-}
 @media (min-width: 720px) {
   .settings-wrap--first-run {
     position: fixed;
@@ -493,36 +462,21 @@ body {
     -webkit-overflow-scrolling: touch;
     max-height: calc(88vh - var(--navbar-h) - 9rem);
   }
-  .onboard-welcome {
-    display: block;
-    text-align: center;
-    padding: var(--space-6) var(--space-5) var(--space-5);
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-muted);
-  }
-  .onboard-icon {
-    display: block;
-    margin: 0 auto var(--space-4);
-    color: var(--accent-text);
-    opacity: 0.8;
-  }
-  .onboard-title {
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--text);
-    margin-bottom: var(--space-2);
-  }
-  .onboard-desc {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    line-height: 1.65;
-    max-width: 360px;
-    margin: 0 auto;
+  .settings-wrap--first-run .settings-sheet-hdr {
+    display: flex;
   }
 }
 .settings-sheet-hdr {
   display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.settings-sheet-title {
+  font-size: var(--text-base);
+  font-weight: 600;
 }
 .settings-panel {
   border-bottom: 1px solid var(--border);
@@ -587,15 +541,6 @@ body {
   }
   .settings-sheet-hdr {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-4) var(--space-5);
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  .settings-sheet-title {
-    font-size: var(--text-base);
-    font-weight: 600;
   }
   .mobile-acts .ca {
     min-height: 44px;
@@ -2700,6 +2645,9 @@ a.action-menu__item {
   font-size: var(--text-xs);
   color: var(--text-subtle);
   line-height: 1.55;
+}
+.qa-hint a {
+  color: var(--accent-text);
 }
 .qa-hint--warn {
   color: var(--warn);
