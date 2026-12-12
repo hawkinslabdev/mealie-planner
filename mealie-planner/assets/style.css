@@ -3085,7 +3085,7 @@ a.action-menu__item {
   display: flex;
   justify-content: center;
   gap: var(--space-1);
-  margin: var(--space-3) 0 0;
+  margin: var(--space-5) 0 0;
   padding: 0;
   border: 0;
 }

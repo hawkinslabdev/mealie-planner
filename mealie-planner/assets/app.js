@@ -109,7 +109,7 @@ function planner() {
     _cookSlug: null,
     _cookReturnFocus: null,
     cookKeepAwake: localStorage.getItem("cookKeepAwake") !== "false",
-    showRating: localStorage.getItem("showRating") === "true",
+    showRating: localStorage.getItem("showRating") !== "false",
     _wakeLock: null,
     _wakeLockActive: false,
     _keepAwakeVideo: null,
