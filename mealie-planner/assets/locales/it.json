@@ -45,7 +45,8 @@
         "accentLabel": "Colore accento",
         "languageLabel": "Lingua",
         "translateRecipe": "Traduci nella lingua nativa",
-        "languageSearch": "Cerca…"
+        "languageSearch": "Cerca…",
+        "showRating": "Mostra valutazione ricetta"
     },
     "meal": {
         "breakfast": "Colazione",
@@ -128,7 +129,8 @@
         "saveFallback": "per favore riprova.",
         "sparkleFallback": "nessuna ricetta nella raccolta?",
         "actionFallback": "errore sconosciuto",
-        "networkOffline": "Impossibile raggiungere il server: controlla la connessione e riprova."
+        "networkOffline": "Impossibile raggiungere il server: controlla la connessione e riprova.",
+        "ratingFailed": "Impossibile salvare la tua valutazione."
     },
     "quickAdd": {
         "title": "Aggiungi a Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "Nessun passaggio indicato",
         "keepAwake": "Schermo sempre acceso",
         "loadError": "Impossibile caricare questa ricetta.",
-        "keepAwakeUnavailable": "Non disponibile in questo browser."
+        "keepAwakeUnavailable": "Non disponibile in questo browser.",
+        "rating": "La tua valutazione",
+        "ratingValue": "{n} su 5 stelle"
     }
 }

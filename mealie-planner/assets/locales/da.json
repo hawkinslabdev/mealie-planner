@@ -45,7 +45,8 @@
         "accentLabel": "Accentfarve",
         "languageLabel": "Sprog",
         "translateRecipe": "Oversæt til modersmål",
-        "languageSearch": "Søg…"
+        "languageSearch": "Søg…",
+        "showRating": "Vis opskriftsbedømmelse"
     },
     "meal": {
         "breakfast": "Morgenmad",
@@ -128,7 +129,8 @@
         "saveFallback": "prøv igen.",
         "sparkleFallback": "ingen opskrifter i biblioteket?",
         "actionFallback": "ukendt fejl",
-        "networkOffline": "Kunne ikke nå serveren: tjek din forbindelse og prøv igen."
+        "networkOffline": "Kunne ikke nå serveren: tjek din forbindelse og prøv igen.",
+        "ratingFailed": "Din bedømmelse kunne ikke gemmes."
     },
     "quickAdd": {
         "title": "Tilføj til Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "Ingen trin angivet",
         "keepAwake": "Skærmen forbliver tændt",
         "loadError": "Kunne ikke indlæse denne opskrift.",
-        "keepAwakeUnavailable": "Ikke tilgængelig i denne browser."
+        "keepAwakeUnavailable": "Ikke tilgængelig i denne browser.",
+        "rating": "Din bedømmelse",
+        "ratingValue": "{n} af 5 stjerner"
     }
 }

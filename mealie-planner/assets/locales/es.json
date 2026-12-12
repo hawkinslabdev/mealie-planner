@@ -45,7 +45,8 @@
         "accentLabel": "Color de acento",
         "languageLabel": "Idioma",
         "translateRecipe": "Traducir al idioma nativo",
-        "languageSearch": "Buscar…"
+        "languageSearch": "Buscar…",
+        "showRating": "Mostrar valoración de la receta"
     },
     "meal": {
         "breakfast": "Desayuno",
@@ -128,7 +129,8 @@
         "saveFallback": "inténtalo de nuevo.",
         "sparkleFallback": "¿no hay recetas en tu biblioteca?",
         "actionFallback": "error desconocido",
-        "networkOffline": "No se puede contactar el servidor: verifica tu conexión e inténtalo de nuevo."
+        "networkOffline": "No se puede contactar el servidor: verifica tu conexión e inténtalo de nuevo.",
+        "ratingFailed": "No se pudo guardar tu valoración."
     },
     "quickAdd": {
         "title": "Añadir a Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "No hay pasos",
         "keepAwake": "Pantalla activa",
         "loadError": "No se pudo cargar esta receta.",
-        "keepAwakeUnavailable": "No disponible en este navegador."
+        "keepAwakeUnavailable": "No disponible en este navegador.",
+        "rating": "Tu valoración",
+        "ratingValue": "{n} de 5 estrellas"
     }
 }

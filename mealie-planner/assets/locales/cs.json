@@ -45,7 +45,8 @@
         "accentLabel": "Barva zvýraznění",
         "languageLabel": "Jazyk",
         "translateRecipe": "Přeložit do rodného jazyka",
-        "languageSearch": "Hledat…"
+        "languageSearch": "Hledat…",
+        "showRating": "Zobrazit hodnocení receptu"
     },
     "meal": {
         "breakfast": "Snídaně",
@@ -128,7 +129,8 @@
         "saveFallback": "Zkuste to prosím znovu.",
         "sparkleFallback": "Žádné recepty v knihovně?",
         "actionFallback": "Neznámá chyba",
-        "networkOffline": "Server není dostupný: zkontrolujte připojení a zkuste to znovu."
+        "networkOffline": "Server není dostupný: zkontrolujte připojení a zkuste to znovu.",
+        "ratingFailed": "Hodnocení se nepodařilo uložit."
     },
     "quickAdd": {
         "title": "Přidat do Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "Žádné kroky",
         "keepAwake": "Obrazovka zůstává zapnutá",
         "loadError": "Tento recept se nepodařilo načíst.",
-        "keepAwakeUnavailable": "V tomto prohlížeči není k dispozici."
+        "keepAwakeUnavailable": "V tomto prohlížeči není k dispozici.",
+        "rating": "Vaše hodnocení",
+        "ratingValue": "{n} z 5 hvězdiček"
     }
 }

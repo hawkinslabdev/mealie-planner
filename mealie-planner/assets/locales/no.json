@@ -45,7 +45,8 @@
         "accentLabel": "Aksentfarge",
         "languageLabel": "Språk",
         "translateRecipe": "Oversett til morsmål",
-        "languageSearch": "Søk…"
+        "languageSearch": "Søk…",
+        "showRating": "Vis oppskriftsvurdering"
     },
     "meal": {
         "breakfast": "Frokost",
@@ -128,7 +129,8 @@
         "saveFallback": "prøv igjen.",
         "sparkleFallback": "ingen oppskrifter i biblioteket?",
         "actionFallback": "ukjent feil",
-        "networkOffline": "Kunne ikke nå serveren: sjekk tilkoblingen og prøv igjen."
+        "networkOffline": "Kunne ikke nå serveren: sjekk tilkoblingen og prøv igjen.",
+        "ratingFailed": "Vurderingen din kunne ikke lagres."
     },
     "quickAdd": {
         "title": "Legg til i Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "Ingen trinn oppgitt",
         "keepAwake": "Skjermen holdes på",
         "loadError": "Kunne ikke laste inn denne oppskriften.",
-        "keepAwakeUnavailable": "Ikke tilgjengelig i denne nettleseren."
+        "keepAwakeUnavailable": "Ikke tilgjengelig i denne nettleseren.",
+        "rating": "Din vurdering",
+        "ratingValue": "{n} av 5 stjerner"
     }
 }

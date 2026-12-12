@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 import httpx
 from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from config import DATA_PATH, get_credentials
 from i18n import get_locale, load_locale_json
@@ -50,6 +50,10 @@ _VIDEO_URL_RE = re.compile(r"youtube\.com|youtu\.be|tiktok\.com|instagram\.com/r
 _IMAGE_CACHE_TTL = 86400  # 1 day
 
 _img_cache_dir: Path | None = None
+_RATINGS_TTL = 300
+_self_user_id: str | None = None
+_own_ratings: dict[str, float] = {}
+_own_ratings_at: float = 0.0
 
 
 def _get_img_cache_dir() -> Path:
@@ -208,8 +212,60 @@ async def recipe_link(slug: str):
     return RedirectResponse(url=f"{url.rstrip('/')}/g/home/r/{slug}")
 
 
+def clear_rating_cache() -> None:
+    global _self_user_id, _own_ratings_at
+    _self_user_id = None
+    _own_ratings.clear()
+    _own_ratings_at = 0.0
+
+
+async def _get_self_user_id() -> str:
+    global _self_user_id
+    if not _self_user_id:
+        _self_user_id = str((await mealie_get("/api/users/self"))["id"])
+    return _self_user_id
+
+
+async def _own_rating(recipe_id: str | None) -> float | None:
+    global _own_ratings_at
+    if not recipe_id:
+        return None
+    if time.time() - _own_ratings_at >= _RATINGS_TTL:
+        _own_ratings_at = time.time()
+        try:
+            data = await mealie_get(f"/api/users/{await _get_self_user_id()}/ratings")
+            ratings = data.get("ratings", []) if isinstance(data, dict) else []
+            _own_ratings.clear()
+            _own_ratings.update(
+                {str(r.get("recipeId")): r["rating"] for r in ratings if r.get("rating")}
+            )
+        except (HTTPException, KeyError, TypeError):
+            logger.warning("ratings.fetch_failed")
+    return _own_ratings.get(recipe_id)
+
+
+class RatingPayload(BaseModel):
+    rating: int = Field(ge=0, le=5)
+
+
+@router.patch("/api/recipes/{recipe_id}/rating")
+async def set_recipe_rating(recipe_id: str, payload: RatingPayload, request: Request):
+    require_uuid(recipe_id, "recipe ID")
+    if not rate_limiter.check(request, key="rating", max_hits=20):
+        raise HTTPException(status_code=429, detail="Too many requests.")
+    await mealie_post(
+        f"/api/users/{await _get_self_user_id()}/ratings/{recipe_id}",
+        {"rating": payload.rating},
+    )
+    if payload.rating:
+        _own_ratings[recipe_id] = payload.rating
+    else:
+        _own_ratings.pop(recipe_id, None)
+    return {"rating": payload.rating}
+
+
 @router.get("/api/recipes/{slug}")
-async def get_recipe(slug: str):
+async def get_recipe(slug: str, rating: bool = False):
     require_slug(slug, "recipe slug")
     data = await mealie_get(f"/api/recipes/{slug}")
     recipe_yield = (data.get("recipeYield") or "").strip()
@@ -219,6 +275,7 @@ async def get_recipe(slug: str):
         "name": data.get("name"),
         "description": data.get("description"),
         "image_url": f"/api/media/{data['id']}" if data.get("id") else None,
+        "rating": await _own_rating(data.get("id")) if rating else None,
         "yield": recipe_yield if any(c.isdigit() for c in recipe_yield) else None,
         "ingredients": [
             {

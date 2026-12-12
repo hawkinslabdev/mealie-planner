@@ -45,7 +45,8 @@
         "accentLabel": "Akzentfarbe",
         "languageLabel": "Sprache",
         "translateRecipe": "In Muttersprache übersetzen",
-        "languageSearch": "Suchen…"
+        "languageSearch": "Suchen…",
+        "showRating": "Rezeptbewertung anzeigen"
     },
     "meal": {
         "breakfast": "Frühstück",
@@ -128,7 +129,8 @@
         "saveFallback": "Bitte erneut versuchen.",
         "sparkleFallback": "Keine Rezepte in der Bibliothek?",
         "actionFallback": "Unbekannter Fehler",
-        "networkOffline": "Server nicht erreichbar – bitte Verbindung prüfen und erneut versuchen."
+        "networkOffline": "Server nicht erreichbar – bitte Verbindung prüfen und erneut versuchen.",
+        "ratingFailed": "Deine Bewertung konnte nicht gespeichert werden."
     },
     "quickAdd": {
         "title": "Zu Mealie hinzufügen",
@@ -199,6 +201,8 @@
         "noSteps": "Keine Schritte angegeben",
         "keepAwake": "Bildschirm bleibt an",
         "loadError": "Dieses Rezept konnte nicht geladen werden.",
-        "keepAwakeUnavailable": "In diesem Browser nicht verfügbar."
+        "keepAwakeUnavailable": "In diesem Browser nicht verfügbar.",
+        "rating": "Deine Bewertung",
+        "ratingValue": "{n} von 5 Sternen"
     }
 }

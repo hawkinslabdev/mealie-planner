@@ -45,7 +45,8 @@
         "accentLabel": "Accentfärg",
         "languageLabel": "Språk",
         "translateRecipe": "Översätt till modersmål",
-        "languageSearch": "Sök…"
+        "languageSearch": "Sök…",
+        "showRating": "Visa receptbetyg"
     },
     "meal": {
         "breakfast": "Frukost",
@@ -128,7 +129,8 @@
         "saveFallback": "försök igen.",
         "sparkleFallback": "inga recept i biblioteket?",
         "actionFallback": "okänt fel",
-        "networkOffline": "Kunde inte nå servern: kontrollera anslutningen och försök igen."
+        "networkOffline": "Kunde inte nå servern: kontrollera anslutningen och försök igen.",
+        "ratingFailed": "Ditt betyg kunde inte sparas."
     },
     "quickAdd": {
         "title": "Lägg till i Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "Inga steg angivna",
         "keepAwake": "Skärmen förblir på",
         "loadError": "Det gick inte att ladda receptet.",
-        "keepAwakeUnavailable": "Inte tillgängligt i den här webbläsaren."
+        "keepAwakeUnavailable": "Inte tillgängligt i den här webbläsaren.",
+        "rating": "Ditt betyg",
+        "ratingValue": "{n} av 5 stjärnor"
     }
 }

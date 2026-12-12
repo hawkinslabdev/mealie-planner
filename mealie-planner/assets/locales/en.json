@@ -45,7 +45,8 @@
         "accentLabel": "Accent color",
         "languageLabel": "Language",
         "languageSearch": "Search…",
-        "translateRecipe": "Translate to native language"
+        "translateRecipe": "Translate to native language",
+        "showRating": "Show recipe rating"
     },
     "meal": {
         "breakfast": "Breakfast",
@@ -128,7 +129,8 @@
         "saveFallback": "please try again.",
         "sparkleFallback": "no recipes in your library?",
         "actionFallback": "unknown error",
-        "networkOffline": "Couldn't reach the server: check your connection and try again."
+        "networkOffline": "Couldn't reach the server: check your connection and try again.",
+        "ratingFailed": "Couldn't save your rating."
     },
     "quickAdd": {
         "title": "Add to Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "No steps listed",
         "keepAwake": "Screen stays on",
         "loadError": "Couldn't load this recipe.",
-        "keepAwakeUnavailable": "Not available in this browser."
+        "keepAwakeUnavailable": "Not available in this browser.",
+        "rating": "Your rating",
+        "ratingValue": "{n} of 5 stars"
     }
 }

@@ -45,7 +45,8 @@
         "accentLabel": "Accentkleur",
         "languageLabel": "Taal",
         "translateRecipe": "Vertaal naar eigen taal",
-        "languageSearch": "Zoeken…"
+        "languageSearch": "Zoeken…",
+        "showRating": "Receptbeoordeling tonen"
     },
     "meal": {
         "breakfast": "Ontbijt",
@@ -128,7 +129,8 @@
         "saveFallback": "Probeer het opnieuw.",
         "sparkleFallback": "Geen recepten in de bibliotheek?",
         "actionFallback": "Onbekende fout",
-        "networkOffline": "Server niet bereikbaar: controleer je verbinding en probeer opnieuw."
+        "networkOffline": "Server niet bereikbaar: controleer je verbinding en probeer opnieuw.",
+        "ratingFailed": "Je beoordeling kon niet worden opgeslagen."
     },
     "quickAdd": {
         "title": "Toevoegen aan Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "Geen stappen vermeld",
         "keepAwake": "Scherm blijft aan",
         "loadError": "Kon dit recept niet laden.",
-        "keepAwakeUnavailable": "Niet beschikbaar in deze browser."
+        "keepAwakeUnavailable": "Niet beschikbaar in deze browser.",
+        "rating": "Jouw beoordeling",
+        "ratingValue": "{n} van 5 sterren"
     }
 }

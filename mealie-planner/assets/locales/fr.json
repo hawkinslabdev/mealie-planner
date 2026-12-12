@@ -45,7 +45,8 @@
         "accentLabel": "Couleur d'accent",
         "languageLabel": "Langue",
         "translateRecipe": "Traduire en langue maternelle",
-        "languageSearch": "Rechercher…"
+        "languageSearch": "Rechercher…",
+        "showRating": "Afficher la note de la recette"
     },
     "meal": {
         "breakfast": "Petit-déjeuner",
@@ -128,7 +129,8 @@
         "saveFallback": "veuillez réessayer.",
         "sparkleFallback": "aucune recette dans votre bibliothèque ?",
         "actionFallback": "erreur inconnue",
-        "networkOffline": "Impossible de contacter le serveur : vérifiez votre connexion et réessayez."
+        "networkOffline": "Impossible de contacter le serveur : vérifiez votre connexion et réessayez.",
+        "ratingFailed": "Impossible d'enregistrer votre note."
     },
     "quickAdd": {
         "title": "Ajouter à Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "Aucune étape indiquée",
         "keepAwake": "Écran allumé",
         "loadError": "Impossible de charger cette recette.",
-        "keepAwakeUnavailable": "Non disponible dans ce navigateur."
+        "keepAwakeUnavailable": "Non disponible dans ce navigateur.",
+        "rating": "Votre note",
+        "ratingValue": "{n} sur 5 étoiles"
     }
 }

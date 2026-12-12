@@ -45,7 +45,8 @@
         "accentLabel": "Цвет акцента",
         "languageLabel": "Язык",
         "translateRecipe": "Перевести на родной язык",
-        "languageSearch": "Поиск…"
+        "languageSearch": "Поиск…",
+        "showRating": "Показывать оценку рецепта"
     },
     "meal": {
         "breakfast": "Завтрак",
@@ -128,7 +129,8 @@
         "saveFallback": "Попробуйте еще раз.",
         "sparkleFallback": "В библиотеке нет рецептов?",
         "actionFallback": "Неизвестная ошибка",
-        "networkOffline": "Сервер недоступен: проверьте подключение и повторите попытку."
+        "networkOffline": "Сервер недоступен: проверьте подключение и повторите попытку.",
+        "ratingFailed": "Не удалось сохранить оценку."
     },
     "quickAdd": {
         "title": "Добавить в Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "Шаги не указаны",
         "keepAwake": "Экран не гаснет",
         "loadError": "Не удалось загрузить рецепт.",
-        "keepAwakeUnavailable": "Недоступно в этом браузере."
+        "keepAwakeUnavailable": "Недоступно в этом браузере.",
+        "rating": "Ваша оценка",
+        "ratingValue": "{n} из 5 звёзд"
     }
 }

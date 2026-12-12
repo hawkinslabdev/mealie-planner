@@ -45,7 +45,8 @@
         "accentLabel": "Kolor akcentu",
         "languageLabel": "Język",
         "translateRecipe": "Przetłumacz na język ojczysty",
-        "languageSearch": "Szukaj…"
+        "languageSearch": "Szukaj…",
+        "showRating": "Pokaż ocenę przepisu"
     },
     "meal": {
         "breakfast": "Śniadanie",
@@ -128,7 +129,8 @@
         "saveFallback": "spróbuj ponownie.",
         "sparkleFallback": "brak przepisów w bibliotece?",
         "actionFallback": "nieznany błąd",
-        "networkOffline": "Nie można połączyć się z serwerem: sprawdź połączenie i spróbuj ponownie."
+        "networkOffline": "Nie można połączyć się z serwerem: sprawdź połączenie i spróbuj ponownie.",
+        "ratingFailed": "Nie udało się zapisać oceny."
     },
     "quickAdd": {
         "title": "Dodaj do Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "Brak kroków",
         "keepAwake": "Ekran pozostaje włączony",
         "loadError": "Nie udało się załadować tego przepisu.",
-        "keepAwakeUnavailable": "Niedostępne w tej przeglądarce."
+        "keepAwakeUnavailable": "Niedostępne w tej przeglądarce.",
+        "rating": "Twoja ocena",
+        "ratingValue": "{n} z 5 gwiazdek"
     }
 }

@@ -45,7 +45,8 @@
         "accentLabel": "Kiemelőszín",
         "languageLabel": "Nyelv",
         "languageSearch": "Keresés…",
-        "translateRecipe": "Fordítás a saját nyelvre"
+        "translateRecipe": "Fordítás a saját nyelvre",
+        "showRating": "Recept értékelésének megjelenítése"
     },
     "meal": {
         "breakfast": "Reggeli",
@@ -128,7 +129,8 @@
         "saveFallback": "próbáld újra.",
         "sparkleFallback": "nincs recept a gyűjteményben?",
         "actionFallback": "ismeretlen hiba",
-        "networkOffline": "Nem érhető el a szerver: ellenőrizd a kapcsolatot, és próbáld újra."
+        "networkOffline": "Nem érhető el a szerver: ellenőrizd a kapcsolatot, és próbáld újra.",
+        "ratingFailed": "Nem sikerült menteni az értékelést."
     },
     "quickAdd": {
         "title": "Hozzáadás a Mealie-hoz",
@@ -199,6 +201,8 @@
         "noSteps": "Nincsenek lépések megadva",
         "keepAwake": "A képernyő nem alszik el",
         "loadError": "Nem sikerült betölteni ezt a receptet.",
-        "keepAwakeUnavailable": "Ebben a böngészőben nem elérhető."
+        "keepAwakeUnavailable": "Ebben a böngészőben nem elérhető.",
+        "rating": "Az értékelésed",
+        "ratingValue": "{n} / 5 csillag"
     }
 }

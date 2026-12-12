@@ -11,6 +11,7 @@ from config import DISABLE_AI, DOCKER_MODE, encrypt_token, get_credentials, get_
 from database import get_db, refresh_recipe_cache
 from mealie import get_http_client, mealie_get
 from routers.mealplan import clear_mealplan_cache
+from routers.recipes import clear_rating_cache
 from utils import rate_limiter, task_manager
 
 logger = logging.getLogger("mealie_planner")
@@ -157,6 +158,7 @@ async def save_config(payload: ConfigPayload, request: Request):
     _status_cached_at = 0.0
     _capabilities_cached_at = 0.0
     clear_mealplan_cache()
+    clear_rating_cache()
     task_manager.spawn(refresh_recipe_cache())
     return {"ok": True}
 

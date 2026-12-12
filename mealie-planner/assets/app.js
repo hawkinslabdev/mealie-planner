@@ -108,6 +108,7 @@ function planner() {
     _cookSlug: null,
     _cookReturnFocus: null,
     cookKeepAwake: localStorage.getItem("cookKeepAwake") !== "false",
+    showRating: localStorage.getItem("showRating") === "true",
     _wakeLock: null,
     _wakeLockActive: false,
     _keepAwakeVideo: null,
@@ -1009,7 +1010,9 @@ function planner() {
       if (cached) return;
       try {
         this.cookRecipe = this._prefixImg(
-          await this._fetch(`/api/recipes/${entry.recipe_slug}`),
+          await this._fetch(
+            `/api/recipes/${entry.recipe_slug}${this.showRating ? "?rating=1" : ""}`,
+          ),
         );
       } catch (e) {
         this.cookError = true;
@@ -1053,6 +1056,32 @@ function planner() {
       localStorage.setItem("cookKeepAwake", String(this.cookKeepAwake));
       if (this.cookKeepAwake) this._acquireWakeLock();
       else this._releaseWakeLock();
+    },
+
+    toggleShowRating() {
+      this.showRating = !this.showRating;
+      localStorage.setItem("showRating", String(this.showRating));
+      this._cookSlug = null;
+    },
+    setCookRating(n) {
+      const recipe = this.cookRecipe;
+      if (!recipe?.id) return;
+      if (!recipe._ratingTimer) recipe._savedRating = recipe.rating ?? null;
+      if (n === Math.round(recipe.rating || 0)) n = 0;
+      recipe.rating = n || null;
+      clearTimeout(recipe._ratingTimer);
+      recipe._ratingTimer = setTimeout(async () => {
+        recipe._ratingTimer = null;
+        const saved = recipe._savedRating;
+        if (n === Math.round(saved || 0)) return;
+        try {
+          await this._patch(`/api/recipes/${recipe.id}/rating`, { rating: n });
+        } catch (e) {
+          if (recipe._ratingTimer) recipe._savedRating = saved;
+          else recipe.rating = saved;
+          this.toast(this.t("error.ratingFailed"));
+        }
+      }, 600);
     },
 
     _loadCookProgress(slug) {
@@ -1435,7 +1464,10 @@ function planner() {
       const r = this.$refs.pillRow;
       if (!r) return;
       // 1px slack: fractional scroll positions never reach the exact end.
-      this.pillMore = { start: r.scrollLeft > 1, end: r.scrollLeft + r.clientWidth < r.scrollWidth - 1 };
+      this.pillMore = {
+        start: r.scrollLeft > 1,
+        end: r.scrollLeft + r.clientWidth < r.scrollWidth - 1,
+      };
     },
     // Mouse drag-to-scroll; touch and trackpads scroll natively.
     _pillDragStart(e) {
@@ -1465,7 +1497,9 @@ function planner() {
         r.classList.remove("pill-row--dragging");
         // Swallow the click that follows the drag; drop the guard if no click comes.
         r.addEventListener("click", eatClick, { capture: true, once: true });
-        setTimeout(() => r.removeEventListener("click", eatClick, { capture: true }));
+        setTimeout(() =>
+          r.removeEventListener("click", eatClick, { capture: true }),
+        );
       };
       r.addEventListener("pointermove", move);
       r.addEventListener("pointerup", end);
@@ -1476,13 +1510,20 @@ function planner() {
       const view = r.getBoundingClientRect();
       const items = [...r.children].filter((el) => el.tagName === "BUTTON");
       // Bring the first partly hidden toggle in that direction fully into view.
-      const target = dir > 0
-        ? items.find((el) => el.getBoundingClientRect().right > view.right - 1)
-        : items.findLast((el) => el.getBoundingClientRect().left < view.left + 1);
+      const target =
+        dir > 0
+          ? items.find(
+              (el) => el.getBoundingClientRect().right > view.right - 1,
+            )
+          : items.findLast(
+              (el) => el.getBoundingClientRect().left < view.left + 1,
+            );
       if (!target) return;
       const t = target.getBoundingClientRect();
       const pad = 32;
-      r.scrollBy({ left: dir > 0 ? t.right - view.right + pad : t.left - view.left - pad });
+      r.scrollBy({
+        left: dir > 0 ? t.right - view.right + pad : t.left - view.left - pad,
+      });
     },
 
     toggleMealType(type) {
@@ -1521,7 +1562,10 @@ function planner() {
     },
 
     /* format */
-    formatDate(dateStr, opts = { weekday: "short", month: "short", day: "numeric" }) {
+    formatDate(
+      dateStr,
+      opts = { weekday: "short", month: "short", day: "numeric" },
+    ) {
       if (!dateStr) return "";
       const [y, m, d] = dateStr.split("-").map(Number);
       return new Date(y, m - 1, d).toLocaleDateString(this.intlLocale, opts);

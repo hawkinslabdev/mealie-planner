@@ -3133,6 +3133,44 @@ a.action-menu__item {
   padding-bottom: var(--space-3);
   text-decoration: none;
 }
+.cook__rating {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: 0;
+}
+.cook__star {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  color: var(--text-subtle);
+  cursor: pointer;
+  transition: color 0.15s ease-out;
+}
+.cook__star svg {
+  fill: transparent;
+  stroke: currentColor;
+  transition: fill 0.15s ease-out;
+}
+@media (hover: hover) {
+  .cook__star:hover {
+    color: var(--accent-text);
+  }
+}
+.cook__star--on {
+  color: var(--accent);
+}
+.cook__star--on svg {
+  fill: currentColor;
+}
+.cook__star:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 @media (max-width: 579px) {
   .cook__header {
     padding: var(--space-5) var(--space-4) var(--space-3);
@@ -3155,7 +3193,9 @@ a.action-menu__item {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cook__ing-check {
+  .cook__ing-check,
+  .cook__star,
+  .cook__star svg {
     transition: none;
   }
 }

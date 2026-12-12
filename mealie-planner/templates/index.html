@@ -538,19 +538,35 @@
 
             <div>
               <p class="section-label" x-text="t('settings.optionsLabel')"></p>
-              <div class="opt-row">
-                <span
-                  class="opt-label"
-                  x-text="t('settings.showQuickAdd')"
-                ></span>
-                <button
-                  role="switch"
-                  :aria-checked="showQuickAdd"
-                  class="opt-toggle"
-                  :class="showQuickAdd && 'opt-toggle--on'"
-                  @click="showQuickAdd = !showQuickAdd; _saveSettings({show_quick_add: showQuickAdd})"
-                  :title="t('settings.showQuickAdd')"
-                ></button>
+              <div class="form-stack">
+                <div class="opt-row">
+                  <span
+                    class="opt-label"
+                    x-text="t('settings.showQuickAdd')"
+                  ></span>
+                  <button
+                    role="switch"
+                    :aria-checked="showQuickAdd"
+                    class="opt-toggle"
+                    :class="showQuickAdd && 'opt-toggle--on'"
+                    @click="showQuickAdd = !showQuickAdd; _saveSettings({show_quick_add: showQuickAdd})"
+                    :title="t('settings.showQuickAdd')"
+                  ></button>
+                </div>
+                <div class="opt-row">
+                  <span
+                    class="opt-label"
+                    x-text="t('settings.showRating')"
+                  ></span>
+                  <button
+                    role="switch"
+                    :aria-checked="showRating"
+                    class="opt-toggle"
+                    :class="showRating && 'opt-toggle--on'"
+                    @click="toggleShowRating()"
+                    :title="t('settings.showRating')"
+                  ></button>
+                </div>
               </div>
             </div>
 
@@ -2091,6 +2107,44 @@
                   <line x1="10" y1="14" x2="21" y2="3" />
                 </svg>
               </a>
+
+              <fieldset
+                class="cook__rating"
+                x-show="showRating && cookRecipe?.id"
+              >
+                <legend class="sr-only" x-text="t('cook.rating')"></legend>
+                <template x-for="n in 5" :key="n">
+                  <label
+                    class="cook__star"
+                    :class="n <= Math.round(cookRecipe?.rating || 0) && 'cook__star--on'"
+                  >
+                    <input
+                      type="radio"
+                      class="sr-only"
+                      name="cook-rating"
+                      :value="n"
+                      :checked="Math.round(cookRecipe?.rating || 0) === n"
+                      @click="setCookRating(n)"
+                    />
+                    <span
+                      class="sr-only"
+                      x-text="t('cook.ratingValue', {n})"
+                    ></span>
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.75"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M12 2.8l2.8 5.7 6.3.9-4.55 4.45 1.07 6.27L12 17.15 6.38 20.12l1.07-6.27L2.9 9.4l6.3-.9z"
+                      />
+                    </svg>
+                  </label>
+                </template>
+              </fieldset>
             </div>
           </div>
         </template>

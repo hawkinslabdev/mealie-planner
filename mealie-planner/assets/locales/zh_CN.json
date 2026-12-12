@@ -45,7 +45,8 @@
         "accentLabel": "主题色",
         "languageLabel": "语言",
         "languageSearch": "搜索…",
-        "translateRecipe": "翻译成本地语言"
+        "translateRecipe": "翻译成本地语言",
+        "showRating": "显示食谱评分"
     },
     "meal": {
         "breakfast": "早餐",
@@ -128,7 +129,8 @@
         "saveFallback": "请再试一次。",
         "sparkleFallback": "菜谱库里还没有菜谱？",
         "actionFallback": "未知错误",
-        "networkOffline": "无法连接到服务器：请检查网络后再试一次。"
+        "networkOffline": "无法连接到服务器：请检查网络后再试一次。",
+        "ratingFailed": "无法保存你的评分。"
     },
     "quickAdd": {
         "title": "添加到 Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "没有列出步骤",
         "keepAwake": "屏幕保持常亮",
         "loadError": "无法加载这个菜谱。",
-        "keepAwakeUnavailable": "此浏览器不支持。"
+        "keepAwakeUnavailable": "此浏览器不支持。",
+        "rating": "你的评分",
+        "ratingValue": "{n} / 5 星"
     }
 }

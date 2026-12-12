@@ -45,7 +45,8 @@
         "accentLabel": "Cor de destaque",
         "languageLabel": "Idioma",
         "languageSearch": "Pesquisar…",
-        "translateRecipe": "Traduzir para o idioma nativo"
+        "translateRecipe": "Traduzir para o idioma nativo",
+        "showRating": "Mostrar avaliação da receita"
     },
     "meal": {
         "breakfast": "Pequeno-almoço",
@@ -128,7 +129,8 @@
         "saveFallback": "tenta novamente.",
         "sparkleFallback": "não há receitas na biblioteca?",
         "actionFallback": "erro desconhecido",
-        "networkOffline": "Não foi possível contactar o servidor: verifica a tua ligação e tenta novamente."
+        "networkOffline": "Não foi possível contactar o servidor: verifica a tua ligação e tenta novamente.",
+        "ratingFailed": "Não foi possível guardar a sua avaliação."
     },
     "quickAdd": {
         "title": "Adicionar ao Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "Nenhum passo listado",
         "keepAwake": "O ecrã mantém-se ligado",
         "loadError": "Não foi possível carregar esta receita.",
-        "keepAwakeUnavailable": "Não disponível neste browser."
+        "keepAwakeUnavailable": "Não disponível neste browser.",
+        "rating": "A sua avaliação",
+        "ratingValue": "{n} de 5 estrelas"
     }
 }

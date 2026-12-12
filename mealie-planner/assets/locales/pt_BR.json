@@ -45,7 +45,8 @@
         "accentLabel": "Cor de destaque",
         "languageLabel": "Idioma",
         "translateRecipe": "Traduzir para o idioma nativo",
-        "languageSearch": "Pesquisar…"
+        "languageSearch": "Pesquisar…",
+        "showRating": "Mostrar avaliação da receita"
     },
     "meal": {
         "breakfast": "Café da manhã",
@@ -128,7 +129,8 @@
         "saveFallback": "tente novamente.",
         "sparkleFallback": "nenhuma receita na biblioteca?",
         "actionFallback": "erro desconhecido",
-        "networkOffline": "Não foi possível alcançar o servidor: verifique sua conexão e tente novamente."
+        "networkOffline": "Não foi possível alcançar o servidor: verifique sua conexão e tente novamente.",
+        "ratingFailed": "Não foi possível salvar sua avaliação."
     },
     "quickAdd": {
         "title": "Adicionar ao Mealie",
@@ -199,6 +201,8 @@
         "noSteps": "Nenhuma etapa listada",
         "keepAwake": "Tela permanece ligada",
         "loadError": "Não foi possível carregar esta receita.",
-        "keepAwakeUnavailable": "Não disponível neste navegador."
+        "keepAwakeUnavailable": "Não disponível neste navegador.",
+        "rating": "Sua avaliação",
+        "ratingValue": "{n} de 5 estrelas"
     }
 }
