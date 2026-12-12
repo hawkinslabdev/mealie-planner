@@ -1008,13 +1008,15 @@ function planner() {
       this._lockBodyScroll();
       if (this.cookKeepAwake) this._acquireWakeLock();
       this.$nextTick(() => this.$refs.cookPanel?.focus());
-      if (cached) return;
+      if (cached) {
+        this._loadCookRating();
+        return;
+      }
       try {
         this.cookRecipe = this._prefixImg(
-          await this._fetch(
-            `/api/recipes/${entry.recipe_slug}${this.showRating ? "?rating=1" : ""}`,
-          ),
+          await this._fetch(`/api/recipes/${entry.recipe_slug}`),
         );
+        this._loadCookRating();
       } catch (e) {
         this.cookError = true;
         this._cookSlug = null;
@@ -1062,7 +1064,16 @@ function planner() {
     toggleShowRating() {
       this.showRating = !this.showRating;
       localStorage.setItem("showRating", String(this.showRating));
-      this._cookSlug = null;
+    },
+    async _loadCookRating() {
+      const recipe = this.cookRecipe;
+      if (!this.showRating || !recipe?.id || recipe._ratingTimer) return;
+      try {
+        const { rating } = await this._fetch(
+          `/api/recipes/${recipe.id}/rating`,
+        );
+        if (!recipe._ratingTimer) recipe.rating = rating;
+      } catch (e) {}
     },
     setCookRating(n) {
       const recipe = this.cookRecipe;

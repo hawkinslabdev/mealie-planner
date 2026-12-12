@@ -50,10 +50,7 @@ _VIDEO_URL_RE = re.compile(r"youtube\.com|youtu\.be|tiktok\.com|instagram\.com/r
 _IMAGE_CACHE_TTL = 86400  # 1 day
 
 _img_cache_dir: Path | None = None
-_RATINGS_TTL = 300
 _self_user_id: str | None = None
-_own_ratings: dict[str, float] = {}
-_own_ratings_at: float = 0.0
 
 
 def _get_img_cache_dir() -> Path:
@@ -213,10 +210,8 @@ async def recipe_link(slug: str):
 
 
 def clear_rating_cache() -> None:
-    global _self_user_id, _own_ratings_at
+    global _self_user_id
     _self_user_id = None
-    _own_ratings.clear()
-    _own_ratings_at = 0.0
 
 
 async def _get_self_user_id() -> str:
@@ -226,22 +221,16 @@ async def _get_self_user_id() -> str:
     return _self_user_id
 
 
-async def _own_rating(recipe_id: str | None) -> float | None:
-    global _own_ratings_at
-    if not recipe_id:
-        return None
-    if time.time() - _own_ratings_at >= _RATINGS_TTL:
-        _own_ratings_at = time.time()
-        try:
-            data = await mealie_get(f"/api/users/{await _get_self_user_id()}/ratings")
-            ratings = data.get("ratings", []) if isinstance(data, dict) else []
-            _own_ratings.clear()
-            _own_ratings.update(
-                {str(r.get("recipeId")): r["rating"] for r in ratings if r.get("rating")}
-            )
-        except (HTTPException, KeyError, TypeError):
-            logger.warning("ratings.fetch_failed")
-    return _own_ratings.get(recipe_id)
+@router.get("/api/recipes/{recipe_id}/rating")
+async def get_recipe_rating(recipe_id: str):
+    require_uuid(recipe_id, "recipe ID")
+    try:
+        data = await mealie_get(f"/api/users/self/ratings/{recipe_id}")
+    except HTTPException as e:
+        if e.status_code == 404:
+            return {"rating": None}
+        raise
+    return {"rating": (data.get("rating") if isinstance(data, dict) else None) or None}
 
 
 class RatingPayload(BaseModel):
@@ -257,15 +246,11 @@ async def set_recipe_rating(recipe_id: str, payload: RatingPayload, request: Req
         f"/api/users/{await _get_self_user_id()}/ratings/{recipe_id}",
         {"rating": payload.rating},
     )
-    if payload.rating:
-        _own_ratings[recipe_id] = payload.rating
-    else:
-        _own_ratings.pop(recipe_id, None)
     return {"rating": payload.rating}
 
 
 @router.get("/api/recipes/{slug}")
-async def get_recipe(slug: str, rating: bool = False):
+async def get_recipe(slug: str):
     require_slug(slug, "recipe slug")
     data = await mealie_get(f"/api/recipes/{slug}")
     recipe_yield = (data.get("recipeYield") or "").strip()
@@ -275,7 +260,6 @@ async def get_recipe(slug: str, rating: bool = False):
         "name": data.get("name"),
         "description": data.get("description"),
         "image_url": f"/api/media/{data['id']}" if data.get("id") else None,
-        "rating": await _own_rating(data.get("id")) if rating else None,
         "yield": recipe_yield if any(c.isdigit() for c in recipe_yield) else None,
         "ingredients": [
             {

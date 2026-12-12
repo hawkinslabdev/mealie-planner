@@ -739,37 +739,31 @@ class TestRating:
         async def fake(path):
             if path == "/api/users/self":
                 return {"id": self.USER_ID}
-            if path == f"/api/users/{self.USER_ID}/ratings":
-                return {"ratings": [{"recipeId": RECIPE_UUID, "rating": 4}]}
+            if path == f"/api/users/self/ratings/{RECIPE_UUID}":
+                return {"recipeId": RECIPE_UUID, "rating": 4, "isFavorite": False}
             return SAMPLE_RECIPE
         return AsyncMock(side_effect=fake)
 
-    async def test_recipe_includes_own_rating_and_caches_list(self, client):
+    async def test_get_rating_reads_fresh_from_mealie(self, client):
         mealie_get = self._mealie_get()
         with _creds_ctx(), patch("routers.recipes.mealie_get", mealie_get):
-            r1 = await client.get("/api/recipes/pasta-bake?rating=1")
-            r2 = await client.get("/api/recipes/pasta-bake?rating=1")
-        assert r1.json()["rating"] == 4
-        assert r2.json()["rating"] == 4
-        ratings_calls = [c for c in mealie_get.call_args_list if "/ratings" in c.args[0]]
-        assert len(ratings_calls) == 1
+            r1 = await client.get(f"/api/recipes/{RECIPE_UUID}/rating")
+            r2 = await client.get(f"/api/recipes/{RECIPE_UUID}/rating")
+        assert r1.json() == {"rating": 4}
+        assert r2.json() == {"rating": 4}
+        assert mealie_get.await_count == 2
 
-    async def test_recipe_skips_rating_lookup_unless_asked(self, client):
-        mealie_get = self._mealie_get()
-        with _creds_ctx(), patch("routers.recipes.mealie_get", mealie_get):
-            r = await client.get("/api/recipes/pasta-bake")
-        assert r.json()["rating"] is None
-        assert all("/api/users" not in c.args[0] for c in mealie_get.call_args_list)
-
-    async def test_rating_fetch_failure_still_returns_recipe(self, client):
+    async def test_get_rating_unrated_returns_null(self, client):
         async def fake(path):
-            if path.startswith("/api/users"):
-                raise HTTPException(status_code=502, detail="down")
-            return SAMPLE_RECIPE
+            raise HTTPException(status_code=404, detail="User has not rated this recipe")
         with _creds_ctx(), patch("routers.recipes.mealie_get", AsyncMock(side_effect=fake)):
-            r = await client.get("/api/recipes/pasta-bake?rating=1")
+            r = await client.get(f"/api/recipes/{RECIPE_UUID}/rating")
         assert r.status_code == 200
-        assert r.json()["rating"] is None
+        assert r.json() == {"rating": None}
+
+    async def test_get_rating_rejects_bad_id(self, client):
+        r = await client.get("/api/recipes/not-a-uuid/rating")
+        assert r.status_code == 400
 
     async def test_set_rating_posts_to_own_user(self, client):
         post = AsyncMock(return_value=None)
@@ -791,14 +785,11 @@ class TestRating:
             patch("routers.recipes.mealie_get", self._mealie_get()),
             patch("routers.recipes.mealie_post", post),
         ):
-            await client.get("/api/recipes/pasta-bake?rating=1")
             r = await client.patch(f"/api/recipes/{RECIPE_UUID}/rating", json={"rating": 0})
-            r2 = await client.get("/api/recipes/pasta-bake?rating=1")
         assert r.status_code == 200
         post.assert_awaited_once_with(
             f"/api/users/{self.USER_ID}/ratings/{RECIPE_UUID}", {"rating": 0}
         )
-        assert r2.json()["rating"] is None
 
     @pytest.mark.parametrize("rating", [-1, 6, 2.5])
     async def test_set_rating_rejects_out_of_range(self, client, rating):
