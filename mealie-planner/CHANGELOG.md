@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+
+- Rate recipes with stars in the cooking view; syncs with your Mealie rating. This can be turned off in Settings!
+- Simpler first-time setup: now only requires Mealie instance, with a direct link to create an API token
+
 ## 0.8.1
 
 - Fix: recipe photos did not load in the cooking view when using Home Assistant
