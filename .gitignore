@@ -6,4 +6,4 @@
 !README.md
 !CONTRIBUTING.md
 *.db
-*.db*
+*.db*data/
