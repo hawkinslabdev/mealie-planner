@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mealie Planner</title>
-    <script>
+    <script nonce="{{ request.state.csp_nonce }}">
       history.scrollRestoration = "manual";
     </script>
-    <script>
+    <script nonce="{{ request.state.csp_nonce }}">
       if (window.self !== window.top)
         document.documentElement.classList.add("framed");
     </script>
-    <script>
+    <script nonce="{{ request.state.csp_nonce }}">
       window._MP_I18N = {{ translations | tojson }};
       window._MP_LOCALE = "{{ locale }}";
       window._MP_VERSION = {{ app_version | tojson }};

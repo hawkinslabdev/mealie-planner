@@ -1,5 +1,6 @@
 import logging
 import os
+import secrets
 
 from fastapi import Request
 from fastapi.responses import RedirectResponse
@@ -14,7 +15,7 @@ logger = logging.getLogger("mealie_planner")
 _IMPECCABLE_LIVE_DEV = " http://localhost:8400" if os.environ.get("DEV_MODE") else ""
 _CSP = (
     "default-src 'self'; "
-    f"script-src 'self' 'unsafe-inline' 'unsafe-eval'{_IMPECCABLE_LIVE_DEV}; "
+    f"script-src 'self' 'nonce-{{nonce}}' 'unsafe-eval'{_IMPECCABLE_LIVE_DEV}; "
     "style-src 'self' 'unsafe-inline'; "
     "font-src 'self'; "
     "img-src 'self' data: blob:; "
@@ -48,10 +49,11 @@ class MaxBodySizeMiddleware(BaseHTTPMiddleware):
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
+        request.state.csp_nonce = secrets.token_urlsafe(16)
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response.headers["Content-Security-Policy"] = _CSP
+        response.headers["Content-Security-Policy"] = _CSP.format(nonce=request.state.csp_nonce)
         if _IMPECCABLE_LIVE_DEV and response.headers.get("content-type", "").startswith("text/html"):
             body = b"".join([chunk async for chunk in response.body_iterator])
             body = body.replace(b"</body>", _IMPECCABLE_LIVE_SNIPPET + b"</body>", 1)

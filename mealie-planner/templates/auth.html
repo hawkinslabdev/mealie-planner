@@ -246,10 +246,10 @@
 
   </div>
 
-  <script>
+  <script nonce="{{ request.state.csp_nonce }}">
     window._AUTH_TR = {{ translations.auth | tojson if translations.auth is defined else '{}' }};
   </script>
-  <script>
+  <script nonce="{{ request.state.csp_nonce }}">
     const boxes = Array.from(document.querySelectorAll('.box'));
     const btn = document.getElementById('btn');
     const err = document.getElementById('error');

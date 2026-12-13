@@ -6,6 +6,8 @@ so tests run offline, without a real Mealie instance or SQLite file.
 The FastAPI app runs in-process via httpx.ASGITransport.
 """
 
+import re
+
 import pytest
 import pytest_asyncio
 from contextlib import ExitStack
@@ -1083,3 +1085,20 @@ class TestOutboundSemaphore:
             ])
 
         assert peak_concurrent <= SEM_CAP
+
+
+class TestScriptNonce:
+    @pytest.mark.parametrize("path", ["/", "/auth"])
+    async def test_inline_scripts_run_by_nonce_only(self, client, path):
+        r = await client.get(path)
+        script_src = next(d for d in r.headers["content-security-policy"].split(";") if d.strip().startswith("script-src"))
+        nonce = re.search(r"'nonce-([^']+)'", script_src).group(1)
+        assert "'unsafe-inline'" not in script_src
+        inline = [tag for tag in re.findall(r"<script[^>]*>", r.text) if "src=" not in tag]
+        assert inline
+        assert all(f'nonce="{nonce}"' in tag for tag in inline)
+
+    async def test_nonce_changes_per_response(self, client):
+        first = (await client.get("/auth")).headers["content-security-policy"]
+        second = (await client.get("/auth")).headers["content-security-policy"]
+        assert first != second
