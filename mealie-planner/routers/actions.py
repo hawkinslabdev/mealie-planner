@@ -42,7 +42,7 @@ class RecipeActionTrigger(BaseModel):
     @field_validator("recipe_slug")
     @classmethod
     def _check_slug(cls, v: str) -> str:
-        if not _SLUG_RE.match(v):
+        if not _SLUG_RE.fullmatch(v):
             raise ValueError("Invalid recipe slug.")
         return v
 

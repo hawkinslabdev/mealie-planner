@@ -18,7 +18,7 @@ import routers.settings as _settings_mod
 import routers.mealplan as _mealplan_mod
 import routers.recipes as _recipes_mod
 from main import app
-from utils import rate_limiter, safe_redirect_path
+from utils import rate_limiter, require_slug, require_uuid, safe_redirect_path
 
 # Test constants 
 
@@ -865,6 +865,21 @@ class TestAiImport:
                 files={"files": ("recipe.pdf", b"%PDF-", "application/pdf")},
             )
         assert r.status_code == 400
+
+
+class TestIdentifierValidation:
+    @pytest.mark.parametrize("check, value", [
+        (require_uuid, "0f8fad5b-d9cb-469f-a165-70867728950e\n"),
+        (require_slug, "pasta\n"),
+        (require_slug, "../etc"),
+    ])
+    def test_rejects_values_with_extra_characters(self, check, value):
+        with pytest.raises(HTTPException):
+            check(value)
+
+    def test_accepts_plain_values(self):
+        require_uuid("0f8fad5b-d9cb-469f-a165-70867728950e")
+        require_slug("pasta-carbonara")
 
 
 class TestSafeRedirectPath:

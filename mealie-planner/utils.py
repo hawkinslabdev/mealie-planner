@@ -81,12 +81,12 @@ VALID_MEAL_TYPES = {"breakfast", "lunch", "dinner", "side", "dessert"}
 
 
 def require_uuid(val: str, name: str = "ID") -> None:
-    if not _UUID_RE.match(val):
+    if not _UUID_RE.fullmatch(val):
         raise HTTPException(status_code=400, detail=f"Invalid {name}.")
 
 
 def require_slug(val: str, name: str = "slug") -> None:
-    if not _SLUG_RE.match(val):
+    if not _SLUG_RE.fullmatch(val):
         raise HTTPException(status_code=400, detail=f"Invalid {name}.")
 
 
