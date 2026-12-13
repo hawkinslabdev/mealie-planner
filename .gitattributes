@@ -1,6 +1,6 @@
 *.css linguist-vendored=true
 *.md linguist-vendored=true
-*.js linguist-vendored=true
+*.min.js linguist-vendored
 *.json linguist-vendored=true
 *.sql linguist-vendored=true
 *.yml linguist-vendored=true
