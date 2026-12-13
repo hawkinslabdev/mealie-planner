@@ -6,4 +6,6 @@
 *.yml linguist-vendored=true
 *.yaml linguist-vendored=true
 *.html linguist-vendored=true
-Dockerfile linguist-vendored=truemealie-planner/assets/app.js linguist-vendored=false linguist-detectable=true
+Dockerfile linguist-vendored=true
+mealie-planner/assets/app.js linguist-vendored=false linguist-detectable=true
+mealie-planner/assets/logout.js linguist-vendored=false linguist-detectable=true
