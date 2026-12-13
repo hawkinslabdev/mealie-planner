@@ -18,7 +18,7 @@ import routers.settings as _settings_mod
 import routers.mealplan as _mealplan_mod
 import routers.recipes as _recipes_mod
 from main import app
-from utils import rate_limiter
+from utils import rate_limiter, safe_redirect_path
 
 # Test constants 
 
@@ -865,6 +865,21 @@ class TestAiImport:
                 files={"files": ("recipe.pdf", b"%PDF-", "application/pdf")},
             )
         assert r.status_code == 400
+
+
+class TestSafeRedirectPath:
+    @pytest.mark.parametrize("path", ["//evil.example/x", "/\\evil.example/x", "/\\/evil.example", "https://evil.example", "evil"])
+    def test_rejects_paths_that_leave_the_site(self, path):
+        assert safe_redirect_path(path) == "/"
+
+    @pytest.mark.parametrize("path", ["/", "/settings", "/mealplan?week=2"])
+    def test_keeps_local_paths(self, path):
+        assert safe_redirect_path(path) == path
+
+    async def test_auth_page_redirects_to_the_server_sanitized_path(self, client):
+        r = await client.get("/auth", params={"from": "/settings"})
+        assert 'const from = "/settings";' in r.text
+        assert "params.get('from')" not in r.text
 
 
 class TestAuth:

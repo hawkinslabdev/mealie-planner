@@ -253,9 +253,7 @@
     const boxes = Array.from(document.querySelectorAll('.box'));
     const btn = document.getElementById('btn');
     const err = document.getElementById('error');
-    const params = new URLSearchParams(location.search);
-    const raw = params.get('from') || '/';
-    const from = raw.startsWith('/') && !raw.includes('://') ? raw : '/';
+    const from = {{ from | tojson }};
 
     boxes[0].focus();
 

@@ -104,7 +104,7 @@ def require_date(val: str) -> None:
 
 def safe_redirect_path(path: str) -> str:
     parsed = urlparse(path)
-    if parsed.scheme or parsed.netloc or not path.startswith("/"):
+    if parsed.scheme or parsed.netloc or not path.startswith("/") or path.startswith("//") or "\\" in path:
         return "/"
     return path
 
